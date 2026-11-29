@@ -1,0 +1,124 @@
+/*
+ * BU Campus Church: approved editorial polish, preserving content and features.
+ * Uses unslop by Damir Sokolovsky (@heydamir), https://heydamir.design/unslop
+ * Unslop guidance is licensed CC BY 4.0. This adaptation retains that credit.
+ */
+/* 1. Spacing: common rhythm, consistent sibling padding, touch targets retained. */
+:root{--space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--dock-height:88px}
+#app{gap:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-inline:24px}
+.row{gap:12px}.col{gap:8px}.card{padding:24px}.list{padding:0 24px}.tile{padding:20px}
+.li{min-height:64px;padding:16px 0;gap:16px}.li .col{gap:4px!important}
+.top{padding:0;min-height:48px;gap:12px}.home-heading{padding:0!important;align-items:center!important}
+.quick-links{gap:8px}.quick-links a{padding:12px;gap:8px;min-height:48px}
+.chips{gap:8px}.tabs{padding:0 0 8px;gap:8px}.seg{padding:4px;gap:4px}
+.sheet>div{padding:24px;gap:16px}.kh-actions{gap:8px}.kh-reading{gap:16px}
+/* 2. Color: white paper, three neutral text roles, blue reserved for actions. */
+:root{--ink:#20252c;--secondary:#505a66;--mute:#626d78;--line:#e0e4e9;--soft:#f5f6f8;--royal:#2454ad}
+body{color:var(--ink);background:#fff}.g,.gs{background:#fff;border-color:var(--line)}
+.card,.list,.tile{box-shadow:none}.quick-links a,.ic,.chip,.cell,.bk{background:#f7f8fa;border-color:var(--line);color:var(--secondary)}
+.btn{background:var(--royal);color:#fff}.btn.gl{background:#f5f6f8;color:var(--ink);border-color:#dce1e7}
+.seg{background:#f3f4f6}.seg button{color:var(--secondary)}
+.seg button[aria-pressed=true],.cell.on,.chip[aria-pressed=true],.hymn-filters .chip[aria-pressed=true]{background:#e9edf3;color:var(--ink)}
+.kh-tabs{background:#f5f6f8;border-color:var(--line)}.kh-tabs a{color:var(--secondary)}
+.kh-tabs a[aria-current=page]{background:#fff;color:var(--royal);box-shadow:0 1px 2px #0000000d}
+.kh-key{background:#fff;color:var(--ink);border-left-color:var(--royal)}
+.kh-affirmation blockquote{color:var(--ink)}.kh-affirmation>svg{color:var(--mute)}
+nav.tab a{color:var(--secondary)}nav.tab a[aria-current=page]{background:#edf0f4;color:var(--royal);border-color:transparent}
+/* 3. Icons: one existing line set, one optical size and stroke. */
+svg[viewBox="0 0 24 24"]{width:18px!important;height:18px!important;stroke-width:1.5!important;flex:none}
+.li>svg,.quick-links svg,nav.tab a svg{color:inherit}
+/* 4. Copy: contextual headings and concise captions live in app.js. */
+.lab{text-transform:none;letter-spacing:0;font-size:.875rem;line-height:1.5;font-weight:400;color:var(--mute)}
+/* 5. Type: retain Manrope and Literata; hierarchy comes from size, not heavy ink. */
+body{font-weight:400}h1{font-size:1.875rem;line-height:1.2;letter-spacing:0;font-weight:500}
+h2{font-size:1.25rem;line-height:1.4;letter-spacing:0;font-weight:500}h3{font-weight:500;letter-spacing:0}
+strong,b{font-weight:600}.btn,.chip,.cell,.bk,.li .t,.seg button,.tabs button,.tabs button[aria-pressed=true]{font-weight:500}
+.big{font-size:1.75rem;line-height:1.2;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+.sm,.section-note{font-size:.875rem;line-height:1.6}.xs{font-size:.8125rem;line-height:1.5;letter-spacing:0}
+.scripture{line-height:1.8}.scripture sup{font-size:.75rem;font-weight:400}.scripture .nt{font-size:.875rem}
+.lesson{line-height:1.8;max-width:65ch}.lesson h3{font-weight:500;margin:24px 0 8px}.lesson p{margin-bottom:20px}
+.brand{font-weight:500;font-size:1rem}.brand span{font-size:.75rem;font-weight:400}.num{font-weight:500}
+.kh-reading h2{font-size:1.75rem;line-height:1.3;font-weight:400}.kh-key p{font-size:1.125rem;line-height:1.7}
+/* 6. Layout: retain section order, reduce introduction and scheduling chrome. */
+.kh-intro{padding:0;border:0;border-radius:0;gap:4px}.kh-intro h2{font-size:1.5rem;line-height:1.35;font-weight:400}
+.kh-intro p{font-size:.875rem;color:var(--mute);margin:0}
+.kh-tabs{padding:4px;gap:4px}.kh-tabs a{padding:8px;min-height:48px;font-weight:400;line-height:1.35}
+.kh-reminder{padding:16px;gap:8px}.kh-reminder>.row{gap:8px}.kh-reminder>.row>svg{display:none}.kh-reminder .col{gap:0}
+.kh-reminder strong{font-weight:500}.kh-reminder .kh-actions{flex-wrap:nowrap}.kh-reminder .btn{flex:0 1 auto;min-width:0;padding-inline:16px}
+#kh-reminder-status:empty{display:none}#kh-reminder-status{font-size:.8125rem;line-height:1.5}
+.kh-date-picker{padding:16px;gap:8px}.kh-date-picker .lab{font-size:.875rem}.kh-date-picker>span{font-size:.8125rem}
+@media(min-width:980px){
+ #app{padding:32px;gap:24px;margin-left:260px;max-width:960px}
+ .brand{top:32px;left:24px;width:204px;gap:12px}.brand img{width:36px;height:36px}
+ nav.tab{top:128px;left:16px;width:216px;gap:4px}
+ nav.tab a{height:40px;min-height:40px;padding:8px 12px;gap:12px;font-size:.875rem;line-height:1.4;font-weight:400}
+ #app[data-page=home]>.devotion-card{padding:32px!important;min-height:320px}
+ .kh-reminder{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center}
+ .kh-reminder #kh-reminder-status{grid-column:1/-1}.kh-reminder .kh-actions{justify-content:flex-end}
+ body:before{left:248px}
+}
+@media(min-width:1440px){#app{margin-left:calc(260px + (100vw - 1440px)/2)}nav.tab{left:calc(16px + (100vw - 1440px)/2)}.brand{left:calc(24px + (100vw - 1440px)/2)}body:before{left:calc(248px + (100vw - 1440px)/2)}}
+@media(max-width:599px){#app{padding-inline:20px;gap:20px}.card{padding:20px}.kh-intro{padding:0}.kh-reminder,.kh-date-picker{padding:16px}.kh-tabs a{font-size:.8125rem}.kh-reading{padding:24px 20px}.kh-reminder .kh-actions>.btn{flex:1}.kh-reading h2{font-size:1.5rem}.kh-key{padding:8px 0 8px 16px}.quick-links a{padding:12px 8px}.list{padding-inline:20px}}
+@media(max-width:360px){#app{padding-inline:16px}h1{font-size:1.75rem}.card{padding:16px}.kh-intro{padding:0}.kh-tabs a{padding:8px 4px}.kh-reading{padding:20px 16px}.list{padding-inline:16px}}
+/* 7. Details: controls fit the cards rather than sharing a pill shape. */
+.card,.list,.tile,.kh-reading{border-radius:16px}.btn,.ic,.chip,.cell,.bk,.ain,.field{border-radius:8px!important}
+.seg,.kh-tabs{border-radius:12px}.seg button,.kh-tabs a{border-radius:8px}.sheet>div{border-radius:20px 20px 0 0}
+.field{padding:4px 8px 4px 16px;gap:8px}.ain{padding:0 16px}.btn{padding:12px 16px}.chip{padding:8px 12px}
+nav.tab a{border-radius:8px;font-weight:400}nav.tab a[aria-current=page]{font-weight:500}
+:focus-visible,.field:focus-within{outline:2px solid #2454ad;outline-offset:3px}.cover{box-shadow:0 2px 8px #00000016}
+/* 8. Visuals: the product's actual passages and affirmations supply the richness. */
+.devotion-card .quote,.kh-key,.kh-affirmation blockquote{border-left:2px solid var(--royal);padding-left:16px;border-radius:0}
+.devotion-card .quote{font-size:1.375rem!important;line-height:1.55}.kh-affirmation blockquote{font-size:1.5rem;line-height:1.65}
+.kh-affirmation>svg{display:none}.kh-affirmation{padding:24px}.kh-affirmation .lab{color:var(--mute)}
+/* 9. Motion: quick feedback, no card entrances or floating hover effects. */
+:root{--ui-ease:cubic-bezier(.22,1,.36,1)}
+.fade{animation:none!important}.btn,.ic,.chip,.li,nav a,.kh-tabs a{transition:background-color 160ms var(--ui-ease),color 160ms var(--ui-ease),border-color 160ms var(--ui-ease)}
+@media(hover:hover){.tile:hover,.btn:hover{transform:none}.li:hover,.quick-links a:hover,.chip:hover,.ic:hover{background:#f0f2f5}.btn:hover{filter:none;background:#1e4896}.btn.gl:hover{background:#e9edf2}}
+@media(min-width:980px){.sheet>div{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.btn,.ic,.chip,.li,nav a,.kh-tabs a{transition:none}}
+/* Explicit selected and legacy label states share the same type hierarchy. */
+.kh-tabs a[aria-current=page],.seg button[aria-pressed=true],.quick-links a,.ref,.filter-details summary,.settings-tools summary,.status{font-weight:500}
+.day span{font-weight:400}.saved-summary b{font-weight:500}
+/* Remaining shared spacing follows the same four-pixel rhythm. */
+.grid,.bento,.saved-summary{gap:8px}.day{gap:8px}.drop{padding:24px 16px}.toast{padding:12px 16px;border-radius:8px}.scripture p{padding-block:4px}
+nav.tab a{padding:8px 4px;gap:4px}
+@media(min-width:980px){nav.tab a{padding:8px 12px;gap:12px}}
+/* User-requested glass treatment: quiet tile edges over a white canvas. */
+:root{--line:rgba(32,37,44,.065);--glass-edge:rgba(32,37,44,.055);--glass-shadow:0 8px 28px rgba(25,35,50,.045),inset 0 1px 0 rgba(255,255,255,.95)}
+.sky{background:linear-gradient(145deg,#fff 0%,#f5f7fa 58%,#fff 100%)}
+.g,.gs{background:rgba(255,255,255,.76);border-color:var(--glass-edge);backdrop-filter:blur(16px) saturate(110%);-webkit-backdrop-filter:blur(16px) saturate(110%)}
+.card,.gs.card,.list,.tile{background:linear-gradient(140deg,rgba(255,255,255,.88),rgba(255,255,255,.56));border-color:var(--glass-edge);box-shadow:var(--glass-shadow)}
+.quick-links a,.ic,.chip,.cell,.bk{background:rgba(255,255,255,.65);border-color:var(--glass-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.btn.gl{background:rgba(247,249,252,.76);border-color:rgba(32,37,44,.075)}
+.kh-tabs,.seg{background:rgba(242,245,249,.65);border-color:var(--glass-edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.kh-tabs a[aria-current=page]{background:rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(25,35,50,.035)}
+nav.tab{background:rgba(255,255,255,.78);border-color:rgba(32,37,44,.045);box-shadow:0 -4px 24px rgba(25,35,50,.035),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(24px) saturate(115%);-webkit-backdrop-filter:blur(24px) saturate(115%)}
+nav.tab a[aria-current=page]{background:rgba(232,238,247,.72);border-color:transparent}
+.sheet>div{background:rgba(255,255,255,.9);border-color:rgba(255,255,255,.75);backdrop-filter:blur(24px) saturate(110%);-webkit-backdrop-filter:blur(24px) saturate(110%);box-shadow:0 12px 48px rgba(25,35,50,.12),inset 0 1px 0 #fff}
+.sheet>div .g,.sheet>div .gs{background:rgba(255,255,255,.76)}
+.ain,textarea,select,input[type=file].ain{background:rgba(255,255,255,.9);border-color:rgba(32,37,44,.13)}
+.kh-intro{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(min-width:980px){nav.tab{padding:8px;border:1px solid var(--glass-edge);border-radius:16px;box-shadow:var(--glass-shadow)}}
+@media(hover:hover){.li:hover,.quick-links a:hover,.chip:hover,.ic:hover{background:rgba(239,243,249,.86)}.btn.gl:hover{background:rgba(234,239,247,.9)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.g,.gs,.card,.list,.tile,nav.tab,.sheet>div,.kh-tabs,.seg{background:#fff}.kh-intro{background:transparent}}
+@media(prefers-reduced-transparency:reduce){.g,.gs,.card,.list,.tile,nav.tab,.sheet>div,.kh-tabs,.seg{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}.kh-intro{background:transparent}}
+/* Supplied resource artwork is displayed at its full aspect ratio, never cropped. */
+.resource-banners{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.resource-banner{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);color:var(--ink)}
+.resource-banner img{display:block;width:100%;height:auto;object-fit:contain;background:#fff}
+.resource-banner-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 16px;font-size:.875rem;line-height:1.5;color:var(--mute)}
+.resource-banner-meta>span{min-width:0;overflow-wrap:anywhere}.resource-banner-meta>svg{flex:none}
+.resource-banner:focus-visible{outline:2px solid var(--royal);outline-offset:4px}
+@media(hover:hover){.resource-banner:hover{border-color:rgba(36,84,173,.18)}}
+/* Supplied book artwork remains uncropped, with live progress beneath it. */
+.bento.cover-tiles{grid-template-rows:repeat(2,auto);gap:8px;align-items:stretch}
+.cover-tiles .cover-tile{padding:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:0;min-height:0}
+.cover-tile>img{display:block;flex:none;width:100%;height:auto;object-fit:contain;background:#fff}
+.cover-tile .cover-meta{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px;min-height:64px}
+.cover-tile.tall .cover-meta{min-height:104px;gap:8px}
+.cover-meta strong{font-size:.9375rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.cover-context{font-size:.8125rem;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
+.cover-meta .bar{margin-top:4px}.cover-tile:focus-visible{outline:2px solid var(--royal);outline-offset:4px}
+@media(max-width:360px){.cover-tile .cover-meta{padding:8px}.cover-meta strong{font-size:.875rem}.cover-context{font-size:.75rem}}
+/* Override the older desktop fixed-height grid so every caption stays visible. */
+#app[data-page=home]>.bento.cover-tiles{grid-template-rows:repeat(2,auto)}

@@ -1,0 +1,68 @@
+/* Mobile layout refinements informed by Equinet Academy's mobile app design guide. */
+:root{--space-1:8px;--space-2:16px;--space-3:24px;--tap:48px;--dock-height:80px}
+html{scroll-padding-bottom:calc(var(--dock-height) + 32px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+body{font-size:1rem;line-height:1.6}
+svg[viewBox]{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+#app{gap:16px;padding-bottom:calc(var(--dock-height) + 32px + env(safe-area-inset-bottom))}
+#app:focus{outline:none}
+h1{font-size:1.875rem;line-height:1.15}h2{font-size:1.25rem;line-height:1.35}
+.sm,.section-note{font-size:.875rem;line-height:1.6}.xs{font-size:.8125rem;line-height:1.5}
+.lab{font-size:.75rem;letter-spacing:.08em}.li .t{font-size:1rem;line-height:1.4}
+.li{min-height:64px;padding:14px 0;gap:16px}.li .col{gap:6px!important}
+.ic{width:var(--tap);height:var(--tap);min-width:var(--tap);min-height:var(--tap);border-radius:16px}
+.btn,.cell,.bk,.ain,.seg button{min-height:var(--tap)}
+.btn{font-size:.9375rem;padding:12px 18px;line-height:1.4}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:10px 16px;font-size:.875rem;line-height:1.35;white-space:normal;text-align:center}
+.chips{gap:8px}.tabs{gap:8px;padding:4px 2px 8px}.tabs button{min-height:48px;padding:10px 14px;flex:none}
+.tabs a.chip{white-space:nowrap}.seg{gap:8px;padding:6px;border-radius:20px}.seg button{height:auto;padding:12px 8px;font-size:.9375rem;line-height:1.4;border-radius:14px}
+.field{min-height:56px;height:auto;padding:4px 6px 4px 16px;gap:8px;flex-wrap:nowrap}
+.field input{width:0;min-width:0;font-size:1rem;min-height:48px}.field>svg{width:20px;height:20px;flex:none}
+.field .ic{border:0;background:none;color:var(--mute)}
+.danger-action{border-color:#c895a1!important;color:#ffe1e8!important}
+input,textarea,select{scroll-margin-block:100px;max-width:100%}
+.ain{font-size:1rem}textarea{min-height:128px;line-height:1.6;padding:14px 16px}
+.field:focus-within,textarea:focus-visible,input.ain:focus-visible,select:focus-visible{outline:2px solid #c4d9ff;outline-offset:3px}
+:focus-visible{outline:3px solid #c4d9ff;outline-offset:3px}
+button:active,.btn:active,.chip:active{filter:brightness(.9)}
+.scripture{line-height:1.7}.scripture p{min-height:48px;margin-bottom:12px;padding-block:6px}
+.scripture .nt{font-size:.875rem;line-height:1.6;padding-top:4px}
+.lesson{max-width:65ch;line-height:1.7}.lesson p{margin-bottom:20px}.lyr{line-height:1.7;overflow-wrap:break-word}
+.reader-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.reader-tools .row{gap:8px;flex-wrap:nowrap}.reader-tools span{font-size:.875rem;color:var(--mute)}
+.bible-toolbar{gap:8px}.bible-toolbar #pick{flex:1 1 140px;margin:0}
+.bible-toolbar>.sp{display:none}.bible-toolbar .reader-size{display:flex;gap:8px}
+.search-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;color:var(--mute);font-size:.875rem}
+.hymn-filters{display:flex;gap:8px;flex-wrap:wrap}.hymn-filters .chip[aria-pressed=true]{background:#fff;color:var(--royal)}
+.filter-details{border-bottom:1px solid var(--line);padding-bottom:8px}
+.filter-details summary,.settings-tools summary{min-height:48px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:.9375rem;list-style:none}
+.filter-details summary:after,.settings-tools summary:after{content:'+';font-size:24px;line-height:1;color:var(--mute)}
+.filter-details[open] summary:after,.settings-tools[open] summary:after{content:'−'}
+.filter-details .chips{padding:8px 0 12px}.settings-tools>div{padding-top:12px}
+.empty{padding:28px 16px}.empty p{margin:8px 0 16px}.empty .btn{width:100%}
+.week{grid-template-columns:repeat(7,minmax(48px,1fr));gap:8px;overflow-x:auto;padding-bottom:8px}
+.day{min-width:48px;min-height:64px;padding:4px}.day b{width:40px;height:40px}.day span{font-size:.75rem}
+.quick-links a{min-height:52px;font-size:.8125rem;gap:6px}
+.sheet>div{padding:20px 20px calc(24px + env(safe-area-inset-bottom));gap:16px;background:#142b56}
+.sheet textarea{max-height:35vh}.sheet>div>.row:first-child{gap:12px}.toast{max-width:calc(100% - 32px);width:max-content;text-align:center;bottom:calc(var(--dock-height) + 16px + env(safe-area-inset-bottom));font-size:.875rem;box-shadow:0 6px 24px #02081755}
+nav.tab{left:0;transform:none;bottom:0;width:100%;height:calc(var(--dock-height) + env(safe-area-inset-bottom));padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:0;border:0;border-top:1px solid var(--line);background:#102349;backdrop-filter:none;gap:4px;box-shadow:0 -4px 24px #02081733}
+nav.tab a{min-height:48px;border-radius:14px;gap:4px;font-size:.75rem;color:#c7d3f0;padding:6px 2px;line-height:1.2}
+nav.tab a[aria-current=page]{background:#fff;color:#143a8b;box-shadow:0 2px 8px #02081722}nav.tab a svg{width:22px;height:22px}
+@media(max-width:400px){
+  #app{padding-inline:16px}.card{padding:18px 16px}.list{padding-inline:16px}
+  .bible-toolbar #pick{flex-basis:calc(100% - 56px)}.bible-toolbar .reader-size{margin-left:auto}
+  .quick-links{gap:8px}.quick-links a{flex-direction:column;font-size:.8125rem;line-height:1.3;padding:10px 4px}
+  .g6{grid-template-columns:repeat(4,minmax(0,1fr))}.g3>.btn{padding-inline:6px;font-size:.8125rem}
+  #sf{display:grid;grid-template-columns:20px minmax(0,1fr) 48px;padding:8px 12px}#sf input{width:100%}#sf button[type=submit]{grid-column:1/-1;width:100%}
+  .sheet>div{padding-inline:16px}.sheet .row{flex-wrap:wrap}.sheet .row>.sp{flex-basis:140px}
+}
+@media(max-width:360px){.sheet .grid.g3{grid-template-columns:1fr}}
+@media(min-width:600px) and (max-width:979px){#app{max-width:680px;padding-inline:32px}nav.tab{width:min(680px,100%);left:50%;transform:translateX(-50%)}.bento{grid-template-rows:144px 144px}}
+@media(min-width:980px){
+  #app{padding-bottom:48px}nav.tab{left:20px;top:140px;bottom:auto;transform:none;width:212px;height:auto;padding:0;border:0;gap:8px;background:none;box-shadow:none}
+  nav.tab a{font-size:.9375rem;line-height:1.4;padding:12px 18px;gap:14px;border-radius:14px}
+  nav.tab a[aria-current=page]{background:#24467d;color:#fff;box-shadow:none}
+  .toast{bottom:24px}.sheet>div{padding:24px}
+}
+@media(min-width:1440px){nav.tab{left:calc(20px + (100vw - 1440px)/2)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BU Church">
+<meta name="description" content="Read the Bible, study Sabbath School lessons, sing SDA hymns and explore the church library.">
+<title>BU Kampala Campus Church</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+<style>
+/* Calm white canvas, navy text, blue accents; Manrope UI and Literata reading text. */
+:root{color-scheme:dark;--deep:#0B1E66;--royal:#1A3DB8;--ink:#fff;--mute:rgba(255,255,255,.76);--line:rgba(255,255,255,.15)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.5 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--deep);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.sky{position:fixed;inset:0;z-index:-1;background:radial-gradient(110% 55% at 0% 0%,#4A78FF 0,rgba(74,120,255,0) 60%),radial-gradient(80% 45% at 100% 45%,#2B4FE0 0,rgba(43,79,224,0) 65%),radial-gradient(90% 50% at 10% 100%,#3A66F5 0,rgba(58,102,245,0) 60%),var(--deep)}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#app{max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100%}
+.g{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%)}
+.gs{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%)}
+.card{border-radius:24px;padding:18px 20px}
+.lab{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.mute{color:var(--mute)}.sm{font-size:13px}.xs{font-size:12px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:0}
+.row{display:flex;align-items:center;gap:12px}.col{display:flex;flex-direction:column;gap:4px}.sp{flex:1}
+.top{display:flex;align-items:center;gap:10px;padding:8px 2px 4px}
+.btn{height:46px;padding:0 20px;border-radius:23px;border:none;background:#fff;color:var(--royal);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.gl{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:#fff}
+.ic{width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10)}
+.ic svg,.btn svg,.li svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.list{border-radius:24px;padding:2px 18px}
+.li{display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.li:first-child{border-top:0}
+.li .t{font-weight:700;font-size:15px}.li .chev{width:16px;height:16px;opacity:.7}
+.num{font-weight:800;font-variant-numeric:tabular-nums;color:var(--mute);width:38px;flex:none}
+.tabs{display:flex;gap:20px;overflow-x:auto;padding:2px 4px;scrollbar-width:none}
+.tabs button{background:none;border:0;padding:4px 0 8px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap;border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{color:#fff;font-weight:800;border-color:#fff}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:24px;padding:4px}
+.seg button{height:42px;border:0;border-radius:20px;background:transparent;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--royal);font-weight:800}
+.chip{padding:10px 16px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.10)}
+.chip[aria-pressed=true]{background:#fff;color:var(--royal)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:136px 136px;gap:10px}
+.tile{border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.tile.tall{grid-row:span 2}
+.big{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.serif{font-family:Literata,Georgia,serif}
+.quote{font-family:Literata,Georgia,serif;font-size:21px;line-height:1.42;margin:0}
+.scripture{font-family:Literata,Georgia,serif;line-height:1.75}
+.scripture p{margin:0 0 6px;padding:3px 8px;margin-left:-8px;margin-right:-8px;border-radius:10px;cursor:pointer}
+.scripture sup{font-family:Manrope,sans-serif;font-size:10.5px;font-weight:800;color:var(--mute);margin-right:5px}
+.scripture p.hl{background:rgba(255,255,255,.17);box-shadow:inset 3px 0 0 #fff}
+.scripture p.sel{outline:1px dashed rgba(255,255,255,.7)}
+.scripture .nt{display:block;font-family:Manrope,sans-serif;font-size:13px;color:var(--mute);margin-top:4px}
+.field{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-radius:26px}
+.field input{flex:1;border:0;outline:0;background:transparent;font-size:16px;font-weight:600}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.62)}
+textarea{width:100%;min-height:90px;border-radius:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);font-size:16px;resize:vertical}
+.grid{display:grid;gap:8px}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cell{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);font-weight:700;font-size:14px}
+.cell.on{background:#fff;color:var(--royal)}
+.bk{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);font-weight:700;font-size:13px;padding:0 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0}
+.day b{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid rgba(255,255,255,.3)}
+.day.done b{background:rgba(255,255,255,.3);border-color:transparent}
+.day.today b{background:#fff;color:var(--royal);border-color:#fff}
+.day span{font-size:10.5px;font-weight:700;color:var(--mute)}
+.shelf{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none}
+.book{flex:none;width:100px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;background:none;border:0;padding:0;text-align:left}
+.cover{height:140px;border-radius:6px 12px 12px 6px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 24px rgba(5,15,60,.35);border:1px solid rgba(255,255,255,.25)}
+.cover i{width:18px;height:2px;display:block}
+.cover span{font-family:Literata,serif;font-size:14px;line-height:1.15}
+nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));height:66px;border-radius:33px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;z-index:5}
+nav.tab a{border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:rgba(255,255,255,.82)}
+nav.tab a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tab a[aria-current=page]{background:#fff;color:var(--royal);font-weight:800}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,12,45,.45)}
+.sheet>div{width:min(560px,100%);max-height:86vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));background:rgba(20,45,150,.72);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);display:flex;flex-direction:column;gap:12px}
+.stage{position:fixed;inset:0;z-index:20;background:var(--deep);display:flex;flex-direction:column;padding:24px;gap:16px}
+.stage .ly{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(26px,6vw,54px);font-weight:700;line-height:1.35;white-space:pre-line}
+.lyr{white-space:pre-line;font-size:17px;line-height:1.7;margin:0}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);padding:10px 16px;border-radius:18px;background:#fff;color:var(--royal);font-weight:800;font-size:14px;z-index:30}
+.kids .quote{font-size:22px}
+.story p{font-size:19px;line-height:1.65;margin:0 0 14px}
+.empty{padding:20px;text-align:center}
+.drop{border:1.5px dashed rgba(255,255,255,.45);border-radius:20px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.drop.over{background:rgba(255,255,255,.16);border-color:#fff}
+.ain{width:100%;height:48px;border-radius:14px;padding:0 14px;font-size:16px;outline:0;color:#fff}
+select.ain option{color:#0B1E66}
+input[type=file].ain{height:auto;padding:12px 14px;font-size:14px}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+.ref{display:inline;background:rgba(255,255,255,.14);border:0;border-radius:6px;padding:0 4px;font:inherit;font-weight:700;color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+.lesson{line-height:1.7}.lesson p{margin:0 0 14px}.lesson h3{font-size:1.05em;font-weight:800;margin:18px 0 8px}
+.lesson blockquote{margin:0 0 14px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.1);font-family:Literata,Georgia,serif}.lesson blockquote p{margin:0 0 6px}
+.lesson ul,.lesson ol{margin:0 0 14px;padding-left:22px}.lesson li{margin-bottom:6px}
+@media (prefers-reduced-motion:no-preference){.fade{animation:fd .25s ease-out}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+<link rel="stylesheet" href="enhancements.css">
+<link rel="stylesheet" href="mobile-design.css">
+<link rel="stylesheet" href="kneeling.css">
+<link rel="stylesheet" href="light-theme.css">
+<link rel="stylesheet" href="unslop.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<a href="#app" class="skip" onclick="document.getElementById('app').focus();return false">Skip to content</a>
+<a class="brand" href="#home"><img src="icon.svg" alt=""><div>BU Campus Church<span>Kampala · A place to belong</span></div></a>
+<main tabindex="-1" id="app" aria-busy="true"><p class="mute">Loading…</p></main>
+<nav class="tab gs" aria-label="Main" id="tabs"></nav>
+<div id="layer"></div>
+<div id="page-status" class="sr-only" role="status" aria-atomic="true"></div>
+<script src="content.js"></script>
+<script src="personal-data.js"></script>
+<script src="hymn-catalog.js"></script>
+<script src="hymnals-data.js"></script>
+<script src="kneeling-data.js"></script>
+<script src="kneeling.js"></script>
+<script src="library-catalog.js"></script>
+<script src="install.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

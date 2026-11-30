@@ -53,7 +53,7 @@ const localSubs = new Set();
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
 function localDB() {
   const req = async (method, url, body) => {
-    const r = await fetch(url, { method, credentials: 'same-origin', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify({ data: body }) : undefined });
+    const r = await ReadingOffline.request(url, { method, credentials: 'same-origin', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify({ data: body }) : undefined });
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok) { const err = new Error(j.message || 'error'); err.code = j.code || 'unavailable'; throw err; }
     return j;
@@ -80,12 +80,12 @@ async function localLogin(pw) {
 async function localLogout() { try { await fetch('api/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) {} ADMIN = false; }
 async function connect() {
   if (!window.claude || typeof window.claude.use !== 'function') {
-    try { const r = await fetch('api/me', { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) return; const j = await r.json(); LOCAL = true; HOSTED = !!j.hosted; ADMIN = !!j.editor; DB = localDB(); } catch (e) { return; }
+    try { const r = await fetch('api/me', { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) return; const j = await r.json(); LOCAL = true; HOSTED = !!j.hosted; ADMIN = !!j.editor; DB = localDB(); } catch (e) { LOCAL = true; HOSTED = true; ADMIN = false; DB = localDB(); }
   } else {
   try { const U = await window.claude.use('user'); ADMIN = U ? !!(await U.canEdit()) : false; } catch (e) { ADMIN = false; }
   try { DB = await window.claude.use('db'); } catch (e) { DB = null; }
   }
-  if ((location.hash || '').startsWith('#admin') || location.hash === '#settings') render(); else softRender();
+  if ((location.hash || '').startsWith('#admin') || location.hash === '#settings') render(); else if (/^ss(?:q|x)-/.test((location.hash||'').slice(1))) render(); else softRender();
   if (!DB) return;
   CONNECTED = true;
   const L = lessonInfo(); LIVE.qid = qidOf(L.y, L.q);
@@ -491,6 +491,7 @@ function vLessons() {
   const week = `<div class="week" style="padding-top:12px;border-top:1px solid var(--line)">${dn.map((d, i) => `<button class="day${wk[i] ? ' done' : ''}${i === L.di ? ' today' : ''}" data-day="${i}" aria-pressed="${!!wk[i]}" aria-label="${DN[(i + 6) % 7]}${wk[i] ? ', studied' : ''}"><span>${d}</span><b>${wk[i] ? I('check').replace('<svg', '<svg style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3"') : dd(L.ws + i * DAY).getUTCDate()}</b></button>`).join('')}</div>`;
   const others = Object.keys(LIVE.lessons).filter(k => +k !== L.n).sort();
   return `<div style="padding:12px 4px 0"><h1>Lessons</h1></div>${seg}
+  ${ReadingOffline.controls('quarter',LIVE.qid||qidOf(L.y,L.q))}
   <div class="gs card col fade" style="border-radius:16px;padding:24px;gap:12px">
     <div class="row lab"><span class="sp">Q${L.q} ${L.y} · Lesson ${L.n}</span><span>${fmtD(L.ws)} – ${fmtD(L.we)}</span></div>
     ${ld ? `${qd && qd.title ? `<span class="mute sm">${esc(str(qd.title, 200))}</span>` : ''}<h2 class="serif" style="font-size:24px;font-weight:500;line-height:1.25">${esc(str(ld.title, 200))}</h2>
@@ -512,6 +513,7 @@ function vLessons() {
     <label class="lab" for="ssn">Thoughts and questions to bring to class</label><textarea id="ssn" placeholder="What stood out in today's lesson?">${esc(note)}</textarea></div>`;
 }
 function afterLessons() {
+  ReadingOffline.bind(app);
   app.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { S.lt = b.dataset.lt; save(); render(); });
   const L = curLesson();
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { const w = S.ss[L.key] || (S.ss[L.key] = []); w[+b.dataset.day] = !w[+b.dataset.day]; save(); render(); });
@@ -575,23 +577,23 @@ function vEgw(id,chapterId) {
  const book=libraryBooks.find(b=>b.id===id);if(!book)return top('Book not found','library');
  if(!chapterId) {
   const last=book.chapters.find(c=>c.id===S.egwc[id]);
-  return `${top(book.title,'library')}<section class="library-intro"><img src="${book.cover}" alt="${esc(book.title)} cover"><div><span class="mute sm">Ellen G. White · ${book.year}</span><h2>${esc(book.title)}</h2><p class="mute sm">${book.chapters.length-1} chapters · Complete uploaded edition</p><a class="btn" href="#egw-${id}-${last?.id||'01'}">${last?'Continue reading':'Start reading'}</a></div></section><div class="gs library-chapters">${book.chapters.map(c=>`<a class="li" href="#egw-${id}-${c.id}" ${last?.id===c.id?'aria-current="true"':''}><span class="chapter-number">${c.number||'—'}</span><span class="sp">${esc(c.title)}</span>${last?.id===c.id?'<span class="mute xs">Last read</span>':chev}</a>`).join('')}</div>`;
+  return `${top(book.title,'library')}${ReadingOffline.controls('book',id)}<section class="library-intro"><img src="${book.cover}" alt="${esc(book.title)} cover"><div><span class="mute sm">Ellen G. White · ${book.year}</span><h2>${esc(book.title)}</h2><p class="mute sm">${book.chapters.length-1} chapters · Complete uploaded edition</p><a class="btn" href="#egw-${id}-${last?.id||'01'}">${last?'Continue reading':'Start reading'}</a></div></section><div class="gs library-chapters">${book.chapters.map(c=>`<a class="li" href="#egw-${id}-${c.id}" ${last?.id===c.id?'aria-current="true"':''}><span class="chapter-number">${c.number||'—'}</span><span class="sp">${esc(c.title)}</span>${last?.id===c.id?'<span class="mute xs">Last read</span>':chev}</a>`).join('')}</div>`;
  }
  const chapter=book.chapters.find(c=>c.id===chapterId);if(!chapter)return top('Chapter not found','egw-'+id);
  const index=book.chapters.indexOf(chapter),prev=book.chapters[index-1],next=book.chapters[index+1];
- return `${top(book.title,'egw-'+id)}<div class="library-reading-tools"><span class="mute sm">Text size</span><button class="chip" data-egw-size="-2" aria-label="Decrease text size">A−</button><button class="chip" data-egw-size="2" aria-label="Increase text size">A+</button></div><article class="egw-reading" id="egw-reading" style="font-size:${S.fs}px"><span class="mute sm">${chapter.number?'Chapter '+chapter.number:'About this edition'}</span><h2>${esc(chapter.title)}</h2><div id="egw-text" aria-live="polite"><p class="mute sm">Loading chapter…</p></div></article><nav class="library-chapter-nav" aria-label="Book chapters">${prev?`<a class="btn gl" href="#egw-${id}-${prev.id}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn gl" href="#egw-${id}-${next.id}">${esc(next.title)} →</a>`:`<a class="btn gl" href="#egw-${id}">Back to contents</a>`}</nav>`;
+ return `${top(book.title,'egw-'+id)}${ReadingOffline.controls('book',id)}<div class="library-reading-tools"><span class="mute sm">Text size</span><button class="chip" data-egw-size="-2" aria-label="Decrease text size">A−</button><button class="chip" data-egw-size="2" aria-label="Increase text size">A+</button></div><article class="egw-reading" id="egw-reading" style="font-size:${S.fs}px"><span class="mute sm">${chapter.number?'Chapter '+chapter.number:'About this edition'}</span><h2>${esc(chapter.title)}</h2><div id="egw-text" aria-live="polite"><p class="mute sm">Loading chapter…</p></div></article><nav class="library-chapter-nav" aria-label="Book chapters">${prev?`<a class="btn gl" href="#egw-${id}-${prev.id}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn gl" href="#egw-${id}-${next.id}">${esc(next.title)} →</a>`:`<a class="btn gl" href="#egw-${id}">Back to contents</a>`}</nav>`;
 }
 async function afterEgw(id,chapterId) {
+ ReadingOffline.bind(app);
  const book=libraryBooks.find(b=>b.id===id);if(!book||!chapterId||!book.chapters.some(c=>c.id===chapterId))return;
  app.querySelectorAll('[data-egw-size]').forEach(b=>b.onclick=()=>{S.fs=Math.max(16,Math.min(30,S.fs+Number(b.dataset.egwSize)));save();document.getElementById('egw-reading').style.fontSize=S.fs+'px';});
  const target=document.getElementById('egw-text');
  try {
-  const r=await fetch('/api/doc?path='+encodeURIComponent(`library/${id}/chapters/${chapterId}`));if(!r.ok)throw Error('load');
-  const doc=await r.json();if(!doc.exists||!Array.isArray(doc.data.paragraphs))throw Error('missing');
+  const doc=await ReadingOffline.json('/api/doc?path='+encodeURIComponent(`library/${id}/chapters/${chapterId}`));if(!doc.exists||!Array.isArray(doc.data.paragraphs))throw Error('missing');
   if(!target.isConnected)return;
   target.innerHTML=doc.data.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('');
   S.egw=book.title;S.egwc[id]=chapterId;save();
- } catch {if(target.isConnected)loadError(target,'This chapter could not load. Check your connection and try again.',()=>afterEgw(id,chapterId));}
+ } catch {if(target.isConnected)loadError(target,'This chapter is not saved on this device yet. Connect once, then use Save this book offline to read the whole book without internet.',()=>afterEgw(id,chapterId));}
 }
 
 function vStory(i, kids) {
@@ -814,8 +816,9 @@ function vSsDay(n, d) {
 }
 function afterSsDay(n, d) { if (LIVE.lessons[pad2(n)]) wireDay(LIVE.qid, n, d); }
 /* archive: any other quarter, read on demand */
-function vSsQ(qid) { return `${top(esc(qid.replace(/^(\d{4})-(Q\d)$/, '$2 $1')), 'lessons')}<div id="sq" class="col" style="gap:16px"><p class="mute">${DB ? 'Loading…' : 'The lesson archive is not reachable right now.'}</p></div>`; }
+function vSsQ(qid) { return `${top(esc(qid.replace(/^(\d{4})-(Q\d)$/, '$2 $1')), 'lessons')}${ReadingOffline.controls('quarter',qid)}<div id="sq" class="col" style="gap:16px"><p class="mute">${DB ? 'Loading…' : 'The lesson archive is not reachable right now.'}</p></div>`; }
 async function afterSsQ(qid) {
+  ReadingOffline.bind(app);
   if (!DB) return; const box = document.getElementById('sq');
   try {
     const qs = await DB.doc('quarters/' + qid).get(), ls = await DB.collection(`quarters/${qid}/lessons`).get(); if (!box.isConnected) return;
@@ -1185,7 +1188,7 @@ async function downloadBible(button) {
   offlineBusy = true; button.disabled = true;
   try {
     await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-    const cache = await caches.open('bukcc-v2');
+    const cache = await caches.open(OfflineReadingStore.BIBLE_CACHE);
     for (let i=1;i<=66;i++) {
       button.textContent = `Saving book ${i} of 66…`;
       const url = `bible/${String(i).padStart(2,'0')}.json`;
@@ -1210,7 +1213,8 @@ function vSettings() {
   <section class="gs card col" style="gap:12px"><h2>Install BU Church</h2><p class="sm">Keep the app on your Home Screen for daily study.</p><button class="btn" id="install-app">${ChurchInstall.installed()?'App installed':'Install app'}</button><p class="mute sm" id="install-help">Android or desktop: use your browser’s Install app option. iPhone or iPad: open in Safari, tap Share, then Add to Home Screen and Open as Web App.</p><button class="btn gl" id="share-app">Share this app</button></section>
   <div class="g card col" style="gap:12px"><label class="lab" for="nm">Your first name</label><input id="nm" autocomplete="given-name" maxlength="80" class="field g" style="height:48px;border-radius:16px;padding:0 16px;font-size:16px;outline:0" value="${esc(S.name)}" placeholder="Shown on your home screen">
     <span class="lab" style="margin-top:8px">Reading text size</span><div class="row"><button class="ic" id="m" aria-label="Smaller reading text">${I('aminus')}</button><span class="scripture sp" style="text-align:center;font-size:${S.fs}px" id="pv">The LORD is my shepherd</span><button class="ic" id="p" aria-label="Larger reading text">${I('aplus')}</button></div></div>
-  <div class="g card col" style="gap:12px"><span class="lab">Offline reading</span><span class="sm">Save all 66 KJV books on this device. Devotions, hymns and stories also work offline after the app has loaded. Shared lessons and editor tools need the server.</span><button class="btn gl" id="offline">Save the Bible offline</button><span class="mute xs">Available on HTTPS or localhost. Ordinary Wi-Fi HTTP addresses do not support offline installation.</span></div>
+  <div class="g card col" style="gap:12px"><span class="lab">Offline reading</span><span class="sm">Save all 66 KJV books on this device. Devotions, hymns and stories also work offline after the app has loaded. Saved lessons and library books work offline too. Editor tools and private submissions need a connection.</span><button class="btn gl" id="offline">Save the Bible offline</button><span class="mute xs">Available on HTTPS or localhost. Ordinary Wi-Fi HTTP addresses do not support offline installation.</span></div>
+  ${ReadingOffline.settings()}
   <div class="g card col" style="gap:12px"><span class="lab">Personal backup</span><a class="li" href="#saved"><span class="sp t">My highlights &amp; notes</span>${chev}</a><button class="btn gl" id="export">Download my backup</button><label class="lab" for="restore">Restore from a backup</label><input class="ain g" id="restore" type="file" accept="application/json,.json"><span class="mute xs">Restore replaces personal data on this device. Download a backup first.</span>${ADMIN && LOCAL ? '<a class="btn gl" href="api/backup" download="church-backup.json">Download church database backup</a>' : ''}</div>
   <div class="g card col" style="gap:8px"><span class="lab">About your data</span><span class="sm">Highlights, notes, answers and progress are saved only in this browser on this phone.</span><button class="btn gl danger-action" id="clr">Clear my saved data</button></div>
   <details class="g card settings-tools"><summary>Church editor tools</summary><div class="col" style="gap:16px">
@@ -1221,6 +1225,7 @@ function vSettings() {
   <p class="mute xs" style="margin:0 8px">Bible: King James Version (public domain). Hymn lyrics: built-in texts and the supplied hymn archive; rights remain with their respective owners. Devotional reflections, children's stories and study guide questions written for ${esc(C.short)}.</p>`;
 }
 function afterSettings() {
+  ReadingOffline.bind(app);
   const install=document.getElementById('install-app');install.disabled=ChurchInstall.installed();
   install.onclick=async()=>{if(!await ChurchInstall.prompt()){document.getElementById('install-help').focus();toast('Use the install instructions below the button.');}};
   document.getElementById('share-app').onclick=async()=>{try{const data={title:'BU Kampala Campus Church',url:location.origin+'/'};if(navigator.share)await navigator.share(data);else copy(data.url);}catch(e){if(e.name!=='AbortError')toast('Copy the app address from your browser to share it.');}};

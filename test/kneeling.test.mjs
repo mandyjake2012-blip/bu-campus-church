@@ -51,7 +51,7 @@ test('reminders use the edited admin time, stop when paused, and send only once 
 });
 test('service worker shows and deep-links background push notifications',async()=>{
  const listeners={},notices=[],windows=[];
- const scope={self:{location:{origin:'https://church.test'},registration:{scope:'https://church.test/',showNotification:async(...a)=>notices.push(a)},addEventListener:(name,fn)=>listeners[name]=fn,clients:{matchAll:async()=>[],openWindow:async u=>windows.push(u)}},URL};
+ const scope={importScripts(){},self:{location:{origin:'https://church.test'},registration:{scope:'https://church.test/',showNotification:async(...a)=>notices.push(a)},addEventListener:(name,fn)=>listeners[name]=fn,clients:{matchAll:async()=>[],openWindow:async u=>windows.push(u)}},URL};
  vm.runInNewContext(await readFile('public/sw.js','utf8'),scope);
  let wait;listeners.push({waitUntil:p=>wait=p});await wait;assert.match(notices[0][0],/Daily Devotional/);
  listeners.notificationclick({notification:{close(){}},waitUntil:p=>wait=p});await wait;assert.equal(windows[0],'https://church.test/#kneeling-devotional');

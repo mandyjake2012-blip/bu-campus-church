@@ -1,21 +1,29 @@
 'use strict';
-const CACHE = 'bukcc-v13-bible-home';
-const SHELL = ['./rhythm.js', './rhythm-data.js', './private-prayers.js', './rhythm.css', './companion-visuals.css', './sabbath-walker.svg', './angel-scene.js', './assets/angel-notification.svg', './vendor/three.module.min.js', './vendor/three.core.min.js', './assets/adventist-symbol.svg', './install.js', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png', './assets/icons/apple-touch-icon.png', './library.css', './library-catalog.js', './assets/library/stc.webp','./assets/library/doa.webp','./assets/library/tgc.webp','./assets/library/pp.webp','./assets/library/pk.webp','./', './index.html', './app.js', './kneeling.js', './kneeling-data.js', './kneeling.css', './light-theme.css', './unslop.css', './content.js', './personal-data.js', './hymn-catalog.js', './hymnals-data.js', './enhancements.css', './mobile-design.css', './books.json', './manifest.webmanifest', './icon.svg', './assets/covers/hymnal.webp', './assets/covers/bible.webp', './assets/covers/quarterly-2026-q4.webp', './assets/banners/children.webp', './assets/banners/study-guide.webp', './assets/banners/ellen-white.webp'];
+importScripts('offline-reading-store.js');
+const CACHE = 'bukcc-v14-offline-readings';
+const SHELL = ['./offline-reading-store.js', './offline-reading.js', './rhythm.js', './rhythm-data.js', './private-prayers.js', './rhythm.css', './companion-visuals.css', './sabbath-walker.svg', './angel-scene.js', './assets/angel-notification.svg', './vendor/three.module.min.js', './vendor/three.core.min.js', './assets/adventist-symbol.svg', './install.js', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png', './assets/icons/apple-touch-icon.png', './library.css', './library-catalog.js', './', './index.html', './app.js', './kneeling.js', './kneeling-data.js', './kneeling.css', './light-theme.css', './unslop.css', './content.js', './personal-data.js', './hymn-catalog.js', './hymnals-data.js', './enhancements.css', './mobile-design.css', './books.json', './manifest.webmanifest', './icon.svg', './assets/covers/hymnal.webp', './assets/covers/bible.webp', './assets/covers/quarterly-2026-q4.webp', './assets/banners/children.webp', './assets/banners/study-guide.webp', './assets/banners/ellen-white.webp'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  for (const key of await caches.keys()) if (key.startsWith('bukcc-') && key !== CACHE) await caches.delete(key);
+  const keep=await OfflineReadingStore.migrateBible(caches,self.location.origin);
+  for (const key of await caches.keys()) if (key.startsWith('bukcc-v') && key !== CACHE && !keep.has(key)) await caches.delete(key);
   await self.clients.claim();
 })()));
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if(url.pathname.startsWith('/api/')) {
+    if(OfflineReadingStore.descriptor(event.request,self.location.origin))event.respondWith(OfflineReadingStore.read(event.request,{origin:self.location.origin,storage:caches}));
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(event.request);
-    if (/\/bible\/\d{2}\.json$/.test(url.pathname) && cached) return cached;
+    const bible=/\/bible\/\d{2}\.json$/.test(url.pathname);
+    const bibleCache=bible?await caches.open(OfflineReadingStore.BIBLE_CACHE):null;
+    if(bible){const saved=await bibleCache.match(event.request);if(saved)return saved;if(cached){await bibleCache.put(event.request,cached.clone());return cached;}}
     try {
       const response = await fetch(event.request);
-      if (response.ok) await cache.put(event.request, response.clone());
+      if (response.ok) await (bibleCache||cache).put(event.request, response.clone());
       return response;
     } catch (e) {
       if (cached) return cached;

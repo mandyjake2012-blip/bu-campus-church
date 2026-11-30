@@ -44,7 +44,7 @@ const pad2 = n => String(n).padStart(2, '0');
 function softRender() {
   const h = (location.hash || '#home').slice(1);
   const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  if (h.startsWith('admin') || h === 'settings' || h === 'my-rhythm' || h.startsWith('rhythm-') || /^kneeling-(prayer|thanksgiving)$/.test(h) || document.getElementById('guardian-reminder') || typing || layer.innerHTML) return;
+  if (h.startsWith('admin') || h.startsWith('community-edit-') || h === 'settings' || h === 'my-rhythm' || h.startsWith('rhythm-') || /^kneeling-(prayer|thanksgiving)$/.test(h) || document.getElementById('guardian-reminder') || typing || layer.innerHTML) return;
   render(true);
 }
 /* local server mode (node server.js): same document API over fetch, polled every 30 s */
@@ -85,7 +85,7 @@ async function connect() {
   try { const U = await window.claude.use('user'); ADMIN = U ? !!(await U.canEdit()) : false; } catch (e) { ADMIN = false; }
   try { DB = await window.claude.use('db'); } catch (e) { DB = null; }
   }
-  if ((location.hash || '').startsWith('#admin') || location.hash === '#settings') render(); else if (/^ss(?:q|x)-/.test((location.hash||'').slice(1))) render(); else softRender();
+  if ((location.hash || '').startsWith('#admin') || location.hash === '#settings' || (location.hash||'').startsWith('#community')) render(); else if (/^ss(?:q|x)-/.test((location.hash||'').slice(1))) render(); else softRender();
   if (!DB) return;
   CONNECTED = true;
   const L = lessonInfo(); LIVE.qid = qidOf(L.y, L.q);
@@ -99,6 +99,7 @@ async function connect() {
 
 /* ---------- icons ---------- */
 const P = {
+  community: '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-4-5"/>',
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   bible: '<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M11 8v6M8 11h6"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
@@ -861,6 +862,7 @@ function vAdmin() {
     <a class="li" href="#admin-church">${I('home')}<div class="col sp" style="gap:2px"><span class="t">Church details</span><span class="mute xs">Pastor, contacts, service times, giving codes, livestream</span></div>${chev}</a>
     <a class="li" href="#admin-events">${I('cal')}<div class="col sp" style="gap:2px"><span class="t">Events</span><span class="mute xs">${(C.events || []).length} on the calendar</span></div>${chev}</a>
     <a class="li" href="#admin-prayers">${I('heart')}<div class="col sp"><span class="t">Private prayer inbox</span><span class="mute xs">Prayer requests and thanksgivings · admin only</span></div>${chev}</a>
+    <a class="li" href="#community">${I('community')}<div class="col sp"><span class="t">Community</span><span class="mute xs">Announcements, flyers and photo albums</span></div>${chev}</a>
     <a class="li" href="#admin-hymns">${I('music')}<div class="col sp" style="gap:2px"><span class="t">Hymns</span><span class="mute xs">Add hymns to the hymnal</span></div>${chev}</a>
   </div>`;
 }
@@ -1242,7 +1244,7 @@ function afterSettings() {
 
 /* ---------- router ---------- */
 let lastRenderedRoute = null;
-const NAV = [['home', 'Home', 'home'], ['bible', 'Bible', 'bible'], ['hymns', 'Hymns', 'music'], ['lessons', 'Lessons', 'lesson'], ['kneeling', 'Kneeling Hearts', 'heart'], ['library', 'Library', 'lib']];
+const NAV = [['home', 'Home', 'home'], ['bible', 'Bible', 'bible'], ['hymns', 'Hymns', 'music'], ['lessons', 'Lessons', 'lesson'], ['kneeling', 'Kneeling Hearts', 'heart'], ['library', 'Library', 'lib'], ['community','Community','community']];
 function render(preserveScroll = false) {
   ChurchCompanion.routeChanged();
   const scrollPosition = preserveScroll === true ? window.scrollY : 0;
@@ -1258,7 +1260,10 @@ function render(preserveScroll = false) {
     h = 'lessons';
   }
   if (h !== 'devotion') dOff = 0;
-  if (h === 'home') { html = vHome(); after = afterHome; }
+  const communityContext={admin:ADMIN,top,sheet,toast,confirm:confirmSheet};
+  if (/^community-edit-(notices|albums)-(new|[a-f0-9-]{36})$/.test(h)) {const [,kind,id]=h.match(/^community-edit-(notices|albums)-(new|[a-f0-9-]{36})$/);html=ChurchCommunity.editorView(kind,id,communityContext);after=()=>ChurchCommunity.afterEditor(kind,id);sec='community';}
+  else if (h==='community'||h==='community-pictorials'||/^community-album-[a-f0-9-]{36}$/.test(h)) {html=ChurchCommunity.view(h,communityContext);after=()=>ChurchCommunity.after(h);sec='community';}
+  else if (h === 'home') { html = vHome(); after = afterHome; }
   else if (/^kneeling(?:-(devotional|affirmation|verses|prayer|thanksgiving))?$/.test(h)) {const part=h.split('-')[1]||'devotional';html=vKneeling(part);after=()=>afterKneeling(part);sec='kneeling';}
   else if (h === 'events') {html=vEvents();sec='library';}
   else if (h === 'devotion') { html = vDevotion(); after = afterDevotion; sec = 'home'; }
@@ -1295,6 +1300,7 @@ function render(preserveScroll = false) {
   document.title = `${h === 'home' ? 'Welcome' : (app.querySelector('h1')?.textContent || sec[0].toUpperCase()+sec.slice(1))} · BU Church`;
   tabs.hidden = sec === 'kids' || /^kstory/.test(h);
   tabs.innerHTML = NAV.map(n => `<a href="#${n[0]}"${n[0] === sec ? ' aria-current="page"' : ''}>${I(n[2])}${n[1]}</a>`).join('');
+  if(innerWidth<980){const active=tabs.querySelector('[aria-current]');if(active)tabs.scrollLeft=active.offsetLeft-tabs.clientWidth/2+active.offsetWidth/2;}
   window.scrollTo(0, scrollPosition);
   app.setAttribute('aria-busy','false');
   if (routeChanged) { app.focus({preventScroll:true}); document.getElementById('page-status').textContent = document.title.replace(' · BU Church',''); }
@@ -1310,4 +1316,3 @@ fetch('books.json').then(r => r.json()).then(b => {
   if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }).catch(() => { app.setAttribute('aria-busy','false'); loadError(app, 'The app could not load its Bible catalogue. Make sure the app server is running.', () => location.reload()); });
 }
-

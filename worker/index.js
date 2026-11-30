@@ -65,6 +65,7 @@ export default {
   async fetch(request,env) {
     try {
       const url=new URL(request.url);
+      if(url.pathname.startsWith('/api/community/')) return await communityApi(request,env,url);
       if(url.pathname==='/api/private-prayers') return await privatePrayerApi(request,env,url);
       if(url.pathname.startsWith('/api/routines')) return await routinesApi(request,env,url);
       if(url.pathname==='/api/library/import') return await libraryImport(request,env,url);
@@ -79,3 +80,4 @@ export default {
     } catch {return bad('The server could not complete this request. Please try again.',503,'unavailable');}
   }
 };
+

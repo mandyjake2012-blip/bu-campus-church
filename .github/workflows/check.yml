@@ -11,5 +11,5 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/build.mjs
-      - run: node --test test/public-release.test.mjs test/companion.test.mjs test/offline.test.mjs
+      - run: node --test test/public-release.test.mjs test/companion.test.mjs test/offline.test.mjs test/community.test.mjs
       - run: node scripts/validate-artifact.mjs

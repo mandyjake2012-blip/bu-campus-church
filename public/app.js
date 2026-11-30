@@ -244,6 +244,7 @@ function vHome() {
     <a class="ic" href="#settings" aria-label="Settings">${I('gear')}</a>
   </div>
   <div class="quick-links"><a href="#church">${I('home')} Church life</a><a href="#saved">${I('note')} My study</a><a href="#search">${I('search')} Find a verse</a></div>
+  ${ChurchCompanion.home()}
   <a href="#devotion" class="gs card col fade devotion-card" style="border-radius:16px;padding:24px;gap:12px">
     <div class="row lab"><span class="sp">Today's devotion</span><span>${fmtD(t)}</span></div>
     <span style="font-size:18px;font-weight:500">${esc(dv.title)}</span>
@@ -252,10 +253,9 @@ function vHome() {
     <span class="btn" style="align-self:flex-start">Read devotion</span>
   </a>
   <div class="g card sabbath-card" style="padding:16px 20px"><div class="row">${sbHtml}</div><div class="sabbath-journey" aria-hidden="true"><img class="sabbath-walker" src="sabbath-walker.svg" alt="" width="320" height="100"></div></div>
-  <a class="gs card rhythm-home-link" href="#my-rhythm"><div><strong>My daily rhythm</strong><span>Bible reading, devotion, lessons and prayer · personal reminders and rewards</span></div>${chev}</a>
   <div class="bento cover-tiles">
     <a href="#bible" class="gs tile tall cover-tile" aria-label="Open the Bible"><img src="assets/covers/bible.webp" width="1200" height="1139" decoding="async" alt="Burgundy Holy Bible cover with gold lettering">
-      <div class="cover-meta"><span class="cover-context">Continue in</span><strong>${bname(S.last[0])} ${S.last[1]}</strong><span class="cover-context">King James Version · Day ${pl.doy}</span><div class="bar"><i style="width:${pct}%"></i></div></div></a>
+      <div class="cover-meta"><span class="cover-context">Holy Bible</span><strong>All 66 books</strong><span class="cover-context">Old &amp; New Testaments · KJV</span></div></a>
     <a href="#hymn-${hymnId(hy)}" class="g tile cover-tile" aria-label="Open the Seventh-day Adventist Hymnal"><img src="assets/covers/hymnal.webp" width="1200" height="555" decoding="async" alt="Seventh-day Adventist Hymnal burgundy and gold cover"><div class="cover-meta"><strong>No. ${hy.n}</strong><span class="cover-context">${esc(hy.t)}</span></div></a>
     <a href="#lessons" class="g tile cover-tile" aria-label="Open the Sabbath School quarterly"><img src="assets/covers/quarterly-2026-q4.webp" width="1200" height="555" decoding="async" alt="The Gift of Prophecy — Adult Sabbath School Bible Study Guide, October–December 2026"><div class="cover-meta"><strong>Lesson ${L.n}</strong><span class="cover-context">${DN[(L.di + 6) % 7].slice(0, 3)} · ${done} of 7 studied</span></div></a>
   </div>
@@ -266,7 +266,7 @@ function vHome() {
   </div>
   <a href="#church" class="g card col" style="gap:16px"><div class="row"><h2 class="sp">${upcoming.length ? 'This week at church' : 'Weekly services'}</h2><span class="sm" style="font-weight:500">Church life</span></div>${week}</a>`;
 }
-function afterHome() { const el = document.getElementById('hv'), dv = DV[Math.floor(today() / DAY) % DV.length]; verses(dv.ref).then(vs => { el.textContent = '“' + plain(vs.map(v => v[1]).join(' ')) + '”'; }).catch(() => { el.textContent = refLabel(dv.ref); }); }
+function afterHome() { ChurchCompanion.afterHome(); const el = document.getElementById('hv'), dv = DV[Math.floor(today() / DAY) % DV.length]; verses(dv.ref).then(vs => { el.textContent = '“' + plain(vs.map(v => v[1]).join(' ')) + '”'; }).catch(() => { el.textContent = refLabel(dv.ref); }); }
 
 /* ---------- DEVOTION ---------- */
 let dOff = 0;
@@ -289,10 +289,19 @@ function afterDevotion() { const dv = DV[((Math.floor((today() + dOff * DAY) / D
 
 /* ---------- BIBLE ---------- */
 let selV = null;
+function vBibleContents() {
+ const [b,c]=S.last;
+ return `${top('The Bible','home')}<p class="section-note">King James Version · All 66 books</p><a class="gs card bible-continue" href="#bible-${b}-${c}"><div><span class="mute sm">Continue reading</span><h2>${esc(BOOKS[b][0])} ${c}</h2><span class="mute sm">Return to your last opened chapter</span></div>${chev}</a>${[['Old Testament',0,39],['New Testament',39,66]].map(([title,start,end])=>`<section class="col"><h2>${title}</h2><div class="g list bible-contents" aria-label="${title}">${BOOKS.slice(start,end).map((book,i)=>`<a class="li" href="#bible-book-${start+i}"><span class="sp t">${esc(book[0])}</span><span class="mute sm">${book[1]} chapter${book[1]===1?'':'s'}</span>${chev}</a>`).join('')}</div></section>`).join('')}`;
+}
+function vBibleChapters(b) {
+ const book=BOOKS[b];if(!book)return top('Book not found','bible');
+ return `${top(book[0],'bible')}<p class="section-note">Choose a chapter · King James Version</p><div class="bible-chapter-grid" aria-label="${esc(book[0])} chapters">${Array.from({length:book[1]},(_,i)=>`<a class="g bible-chapter" href="#bible-${b}-${i+1}" aria-label="${esc(book[0])} chapter ${i+1}">${i+1}</a>`).join('')}</div>`;
+}
+
 function vBible() {
   const [b, c] = S.last;
   const pl = planToday(), pdone = !!S.plan[pl.key];
-  return `<div class="bible-toolbar" style="padding-top:8px">
+  return `${top('Bible','bible')}<div class="bible-toolbar" style="padding-top:8px">
     <button class="gs btn" style="background:rgba(255,255,255,.16);color:var(--ink)" id="pick">${bname(b)} ${c} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <span class="chip" style="padding:8px 12px">KJV</span><span class="sp"></span>
     <a class="ic" href="#search" aria-label="Search the Bible">${I('search')}</a>
@@ -1198,7 +1207,6 @@ function vSaved() {
 }
 function vSettings() {
   return `${top('Settings', 'home')}
-  <a class="gs card rhythm-home-link" href="#my-rhythm"><div><strong>My daily rhythm</strong><span>Set Bible, devotional, lesson and prayer reminders</span></div>${chev}</a>
   <section class="gs card col" style="gap:12px"><h2>Install BU Church</h2><p class="sm">Keep the app on your Home Screen for daily study.</p><button class="btn" id="install-app">${ChurchInstall.installed()?'App installed':'Install app'}</button><p class="mute sm" id="install-help">Android or desktop: use your browser’s Install app option. iPhone or iPad: open in Safari, tap Share, then Add to Home Screen and Open as Web App.</p><button class="btn gl" id="share-app">Share this app</button></section>
   <div class="g card col" style="gap:12px"><label class="lab" for="nm">Your first name</label><input id="nm" autocomplete="given-name" maxlength="80" class="field g" style="height:48px;border-radius:16px;padding:0 16px;font-size:16px;outline:0" value="${esc(S.name)}" placeholder="Shown on your home screen">
     <span class="lab" style="margin-top:8px">Reading text size</span><div class="row"><button class="ic" id="m" aria-label="Smaller reading text">${I('aminus')}</button><span class="scripture sp" style="text-align:center;font-size:${S.fs}px" id="pv">The LORD is my shepherd</span><button class="ic" id="p" aria-label="Larger reading text">${I('aplus')}</button></div></div>
@@ -1254,7 +1262,7 @@ function render(preserveScroll = false) {
   searchRun++; close(); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
   let h = (location.hash || '#home').slice(1) || 'home', m, sec = h.split('-')[0], html, after;
   if (S.kids && !/^(kids|kstory)/.test(h)) { h = 'kids'; sec = 'kids'; }
-  if ((m = h.match(/^bible-(\d+)-(\d+)(?:-(\d+))?$/)) && BOOKS[+m[1]] && +m[2] >= 1 && +m[2] <= BOOKS[+m[1]][1]) { S.last = [+m[1], +m[2]]; selV = m[3] ? +m[3] : null; save(); h = 'bible'; sec = 'bible'; }
+  if ((m = h.match(/^bible-(\d+)-(\d+)(?:-(\d+))?$/)) && BOOKS[+m[1]] && +m[2] >= 1 && +m[2] <= BOOKS[+m[1]][1]) { S.last = [+m[1], +m[2]]; selV = m[3] ? +m[3] : null; save(); h = 'bible-reader'; sec = 'bible'; }
   if (h === 'lessons-guides') {
     S.lt = 'g'; save();
     // This is an entry shortcut, not a persistent override of the section switch.
@@ -1266,7 +1274,9 @@ function render(preserveScroll = false) {
   else if (/^kneeling(?:-(devotional|affirmation|verses|prayer|thanksgiving))?$/.test(h)) {const part=h.split('-')[1]||'devotional';html=vKneeling(part);after=()=>afterKneeling(part);sec='kneeling';}
   else if (h === 'events') {html=vEvents();sec='library';}
   else if (h === 'devotion') { html = vDevotion(); after = afterDevotion; sec = 'home'; }
-  else if (h === 'bible') { html = vBible(); after = afterBible; }
+  else if (h === 'bible') { html = vBibleContents(); sec='bible'; }
+  else if ((m=h.match(/^bible-book-(\d{1,2})$/))&&BOOKS[+m[1]]) {html=vBibleChapters(+m[1]);sec='bible';}
+  else if (h === 'bible-reader') {html=vBible();after=afterBible;sec='bible';}
   else if (h === 'search') { html = vSearch(); after = afterSearch; sec = 'bible'; }
   else if (h === 'hymns') { html = vHymns(); after = afterHymns; }
   else if ((m = h.match(/^hymn-((?:[A-Z0-9]+-)?\d+)$/))) { html = vHymn(m[1]); after = () => afterHymn(m[1]); sec = 'hymns'; }

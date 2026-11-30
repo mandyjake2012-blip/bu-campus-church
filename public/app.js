@@ -3,13 +3,13 @@ const C = window.CHURCH, HY = window.HYMNS, DV = window.DEVOTIONS, GD = window.G
 const app = document.getElementById('app'), tabs = document.getElementById('tabs'), layer = document.getElementById('layer');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DAY = 864e5;
-const HYMNAL_BOOKS = window.HYMNAL_IMPORT.books;
-HY.splice(0, HY.length, ...HymnCatalog.merge(HY, window.HYMNAL_IMPORT.hymns).map(HymnAudio.prepareHymn));
+const HYMNAL_BOOKS = [...window.HYMNAL_IMPORT.books,...window.BRIDGE_HYMNAL.books];
+HY.splice(0, HY.length, ...HymnCatalog.merge(HY, [...window.HYMNAL_IMPORT.hymns,...window.BRIDGE_HYMNAL.hymns]).map(HymnAudio.prepareHymn));
 const hymnId = h => HymnCatalog.key(h);
 const savedHymnId = h => (h.book || 'SDAH') === 'SDAH' ? h.n : hymnId(h);
 const findHymn = id => HY.find(h => hymnId(h) === String(id));
 const hymnBookName = h => HYMNAL_BOOKS.find(b => b.id === (h.book || 'SDAH'))?.name || 'Seventh-day Adventist Hymnal';
-const hymnPreview = h => { const first = h.v[0].split('\n')[0]; return first.length > 100 ? first.slice(0,97).trimEnd() + '…' : first; };
+const hymnPreview = h => { const first = (h.v[0]||'Lyrics awaiting correction').split('\n')[0]; return first.length > 100 ? first.slice(0,97).trimEnd() + '…' : first; };
 
 
 /* ---------- saved personal data (this phone only) ---------- */
@@ -225,7 +225,7 @@ function vHome() {
   // The home heading names the purpose; personal names remain in the context label.
   const t = today(), dv = DV[Math.floor(t / DAY) % DV.length], sb = sabbath(), L = curLesson();
   const done = (S.ss[L.key] || []).filter(Boolean).length;
-  const hy = findHymn(S.hy) || findHymn(100);
+  const previousHymn=findHymn(S.hy), hy=previousHymn?.book==='SDAH'?previousHymn:findHymn(100);
   const pl = planToday(), pct = Math.round(pl.doy / pl.days * 100);
   let sbHtml;
   if (sb.on) sbHtml = `<div class="col sp"><span class="lab">Happy Sabbath</span><span style="font-weight:500">Sabbath is here</span><span class="mute sm">Ends at sunset, ${fmtT(sb.end)}</span></div>`;
@@ -410,27 +410,28 @@ function afterSearch() {
 /* ---------- HYMNS ---------- */
 let hq = '', hsec = 'All';
 function vHymns() {
-  const collection = HY;
+  if(!HYMNAL_BOOKS.some(b=>b.id===S.hymnal))S.hymnal='SDAH';
+  const collection = HY.filter(h=>(h.book||'SDAH')===S.hymnal),collectionName=HYMNAL_BOOKS.find(b=>b.id===S.hymnal).name;
   const secs = ['All', 'Favourites', ...new Set(collection.map(h => h.s))];
   const svc = (C.serviceHymns || []).map(n => findHymn(n) || { n, t: 'Hymn ' + n });
   const labels = ['Opening hymn', 'Hymn of praise', 'Closing hymn'];
-  return `<div class="row" style="padding:12px 4px 0;align-items:flex-end"><h1 class="sp">Hymnal</h1><span class="mute xs">Seventh-day Adventist Hymnal</span></div>
+  return `<div class="row" style="padding:12px 4px 0;align-items:flex-end"><h1 class="sp">Hymnals</h1></div><div class="hymnal-collections" role="group" aria-label="Hymn collection">${HYMNAL_BOOKS.map(b=>`<button class="g" data-hymnal="${b.id}" aria-pressed="${b.id===S.hymnal}"><span>${esc(b.id==='SDAH'?'SDA Hymnal':b.name)}</span><span class="mute sm">${HY.filter(h=>(h.book||'SDAH')===b.id).length} hymns</span></button>`).join('')}</div><h2>${esc(collectionName)}</h2>
   <form class="gs field" id="hf" onsubmit="return false"><label for="hq" class="sr-only">Search hymns</label><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round">${P.search}</svg><input id="hq" type="search" inputmode="search" placeholder="Number, title or words" aria-label="Search hymns" value="${esc(hq)}" autocomplete="off"><button class="ic" type="button" id="clear-hymn-search" aria-label="Clear hymn search">${I('x')}</button></form>
   <div class="hymn-filters" role="group" aria-label="Hymn list"><button class="chip" data-sec="All" aria-pressed="${hsec === 'All'}">All hymns</button><button class="chip" data-sec="Favourites" aria-pressed="${hsec === 'Favourites'}">${I('heart').replace('<svg','<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;margin-right:8px"')} Favourites</button></div>
   <details class="filter-details"${!['All','Favourites'].includes(hsec) ? ' open' : ''}><summary>Categories${!['All','Favourites'].includes(hsec) ? ' · ' + esc(hsec) : ''}</summary><div class="chips">${secs.filter(s => !['All','Favourites'].includes(s)).map(s => `<button class="chip" data-sec="${esc(s)}" aria-pressed="${s === hsec}">${esc(s)}</button>`).join('')}</div></details>
   <p class="search-caption" id="hymn-count" role="status" aria-atomic="true"></p>
-  ${svc.length ? `<div class="gs card col" style="gap:2px"><div class="row" style="padding-bottom:8px"><span class="lab sp">This Sabbath · SDA Hymnal</span><span class="lab">${fmtD(lessonInfo().cls)}</span></div>${svc.map((h,i) => `<a class="li" href="#hymn-${h.n}" style="min-height:46px"><span class="sp sm">${labels[i] || 'Hymn'}</span><span style="font-weight:500">No. ${h.n}</span></a>`).join('')}</div>` : ''}
+  ${S.hymnal==='SDAH'&&svc.length ? `<div class="gs card col" style="gap:2px"><div class="row" style="padding-bottom:8px"><span class="lab sp">This Sabbath · SDA Hymnal</span><span class="lab">${fmtD(lessonInfo().cls)}</span></div>${svc.map((h,i) => `<a class="li" href="#hymn-${h.n}" style="min-height:46px"><span class="sp sm">${labels[i] || 'Hymn'}</span><span style="font-weight:500">No. ${h.n}</span></a>`).join('')}</div>` : ''}
   <div class="g list" id="hl"></div>
-  <p class="mute xs" style="margin:0 8px">${collection.length} hymns · Seventh-day Adventist Hymnal</p>`;
+  <p class="mute xs" style="margin:0 8px">${collection.length} hymns · ${esc(collectionName)}</p>`;
 }
 function afterHymns() {
   const out = document.getElementById('hl'), q = document.getElementById('hq');
   const draw = () => {
     const s = hq.trim().toLowerCase();
-    const list = HY.filter(h =>
+    const list = HY.filter(h => (h.book||'SDAH')===S.hymnal &&
       (hsec === 'All' || (hsec === 'Favourites' ? S.fav.includes(savedHymnId(h)) : h.s === hsec)) &&
       (!s || String(h.n) === s || h.t.toLowerCase().includes(s) || [h.v.join(' '), h.r || '', ...(h.refrains || [])].join(' ').toLowerCase().includes(s)));
-    out.innerHTML = list.length ? list.map(h => `<a class="li" href="#hymn-${hymnId(h)}"><span class="num">${String(h.n).padStart(3, '0')}</span><div class="col sp" style="gap:0"><span class="t">${esc(h.t)}</span><span class="mute xs">${esc(hymnPreview(h))}</span></div>${S.fav.includes(savedHymnId(h)) ? I('heart', 'chev') : chev}</a>`).join('')
+    out.innerHTML = list.length ? list.map(h => `<a class="li" href="#hymn-${hymnId(h)}"><span class="num">${String(h.n).padStart(3, '0')+(h.variant||'')}</span><div class="col sp" style="gap:0"><span class="t">${esc(h.t)}</span><span class="mute xs">${esc(hymnPreview(h))}</span></div>${S.fav.includes(savedHymnId(h)) ? I('heart', 'chev') : chev}</a>`).join('')
       : `<div class="empty"><h2>${hsec === 'Favourites' ? 'Save your favourite hymns' : 'No hymns found'}</h2><p class="mute">${hsec === 'Favourites' ? 'Open a hymn and tap its heart to keep it here.' : 'Try a hymn number, a title or a few words from the lyrics.'}</p><button class="btn" type="button" data-reset-hymns>Show all hymns</button></div>`;
     document.getElementById('hymn-count').textContent = `${list.length} ${list.length === 1 ? 'hymn' : 'hymns'}${s ? ' found' : hsec === 'Favourites' ? ' in favourites' : ''}`;
     const reset = out.querySelector('[data-reset-hymns]'); if (reset) reset.onclick = () => { hq = ''; hsec = 'All'; render(); };
@@ -438,18 +439,19 @@ function afterHymns() {
   document.getElementById('clear-hymn-search').onclick = () => { hq = ''; q.value = ''; draw(); q.focus(); };
   q.oninput = () => { hq = q.value; draw(); };
   app.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { hsec = b.dataset.sec; render(); });
+  app.querySelectorAll('[data-hymnal]').forEach(b=>b.onclick=()=>{S.hymnal=b.dataset.hymnal;hq='';hsec='All';save();render();});
   draw();
 }
 let hfs = S.fs;
 function vHymn(id) {
   const h = HymnAudio.prepareHymn(findHymn(id)); if (!h) return `${top('Hymn not found', 'hymns')}<div class="g card">This hymn is not in the app yet.</div>`;
   S.hy = savedHymnId(h);
-  S.hymnal = 'SDAH'; save();
+  S.hymnal = h.book || 'SDAH'; save();
   hfs = S.fs;
   const fav = S.fav.includes(savedHymnId(h));
-  return `${top((h.book === 'SDAH' ? '' : esc(h.book) + ' · ') + 'No. ' + h.n, 'hymns', `<button class="ic" id="hfav" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}" aria-pressed="${fav}" style="${fav ? 'background:#fff;color:#1A3DB8' : ''}">${I('heart')}</button>`)}
+  return `${top((h.book === 'SDAH' ? '' : esc(h.book) + ' · ') + 'No. ' + h.n+(h.variant||''), 'hymns', `<button class="ic" id="hfav" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}" aria-pressed="${fav}" style="${fav ? 'background:#fff;color:#1A3DB8' : ''}">${I('heart')}</button>`)}
   <div class="gs card col fade" style="border-radius:16px;padding:24px;gap:16px">
-    <div class="col" style="gap:4px"><h2 style="font-size:24px">${esc(h.t)}</h2><span class="mute sm">${esc(hymnBookName(h))} · ${h.textPending?'Lyrics awaiting correction':h.v.length+' stanzas'}</span>${h.author || h.key ? `<span class="mute xs">${[h.author && esc(h.author),h.key && 'Key: ' + esc(h.key)].filter(Boolean).join(' · ')}</span>` : ''}</div>
+    <div class="col" style="gap:4px"><h2 style="font-size:24px">${esc(h.t)}</h2><span class="mute sm">${esc(hymnBookName(h))}${h.variant?' · Version '+esc(h.variant):''} · ${h.textPending?'Lyrics awaiting correction':h.v.length+' stanzas'}</span>${h.author || h.key ? `<span class="mute xs">${[h.author && esc(h.author),h.key && 'Key: ' + esc(h.key)].filter(Boolean).join(' · ')}</span>` : ''}</div>
     <div class="col" id="lyr" style="gap:20px;font-size:${hfs}px">${h.textPending?'<p class="mute">The previous text duplicated hymn 189. The correct recording is available below; lyrics for O Shepherd Divine are awaiting correction.</p>':HymnCatalog.slides(h).map(([label,text]) => label.startsWith('Stanza') ? `<div class="row" style="align-items:flex-start;gap:12px;flex-wrap:nowrap"><span class="num" style="width:18px;font-size:14px;padding-top:4px">${label.split(' ')[1]}</span><p class="lyr" style="font-size:inherit">${esc(text)}</p></div>` : `<div style="padding-left:32px;color:var(--mute)"><span class="lab">${esc(label)}</span><p class="lyr" style="font-size:inherit;font-style:italic">${esc(text)}</p></div>`).join('')}</div>
   </div>
   ${HymnAudio.controls(h)}
@@ -469,7 +471,7 @@ function stage(h) {
   close(); returnFocus = document.activeElement; app.inert = true; tabs.inert = true; document.body.style.overflow = 'hidden';
   const slides = HymnCatalog.slides(h);
   let i = 0;
-  const draw = () => { layer.innerHTML = `<div class="stage" role="dialog" aria-modal="true" aria-label="Song service mode"><div class="row"><span class="lab sp">No. ${h.n} · ${esc(h.t)} · ${esc(slides[i][0])}</span><button class="ic" id="sx" aria-label="Close">${I('x')}</button></div>
+  const draw = () => { layer.innerHTML = `<div class="stage" role="dialog" aria-modal="true" aria-label="Song service mode"><div class="row"><span class="lab sp">No. ${h.n}${esc(h.variant||'')} · ${esc(h.t)} · ${esc(slides[i][0])}</span><button class="ic" id="sx" aria-label="Close">${I('x')}</button></div>
     <div class="ly">${esc(slides[i][1])}</div>
     <div class="row"><button class="btn gl sp" id="sp" ${i ? '' : 'disabled'}>${I('left')} Back</button><span class="mute sm">${i + 1} / ${slides.length}</span><button class="btn sp" id="sn" ${i < slides.length - 1 ? '' : 'disabled'}>Next ${I('chev')}</button></div></div>`;
     document.getElementById('sx').onclick = end; document.getElementById('sp').onclick = () => { if (i) { i--; draw(); } }; document.getElementById('sn').onclick = () => { if (i < slides.length - 1) { i++; draw(); } };
@@ -1274,7 +1276,7 @@ function render(preserveScroll = false) {
   else if (h === 'bible-reader') {html=vBible();after=afterBible;sec='bible';}
   else if (h === 'search') { html = vSearch(); after = afterSearch; sec = 'bible'; }
   else if (h === 'hymns') { html = vHymns(); after = afterHymns; }
-  else if ((m = h.match(/^hymn-((?:[A-Z0-9]+-)?\d+)$/))) { html = vHymn(m[1]); after = () => afterHymn(m[1]); sec = 'hymns'; }
+  else if ((m = h.match(/^hymn-((?:[A-Z0-9]+-)?\d+[AB]?)$/))) { html = vHymn(m[1]); after = () => afterHymn(m[1]); sec = 'hymns'; }
   else if (h === 'lessons') { html = vLessons(); after = afterLessons; }
   else if ((m = h.match(/^guide-(\d+)$/))) { html = vGuide(+m[1]); after = () => afterGuide(+m[1]); sec = 'lessons'; }
   else if (h === 'library') { html = vLibrary(); after = afterLibrary; }

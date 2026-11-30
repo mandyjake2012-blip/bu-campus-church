@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const defaults = { hl: {}, notes: {}, fav: [], last: [18, 23], plan: {}, ss: {}, ssn: {}, ga: {}, gd: {}, egw: null, egwc: {}, rhythm: {}, name: '', fs: 18, hy: null, hymnal: 'SDAH', lt: 'ss', kids: false };
-  const hymnId = v => (Number.isInteger(v) && v > 0 && v < 1000) || (typeof v === 'string' && /^(?:NZK|HGPP1849|CH1941|WNY)-[1-9]\d{0,3}$/.test(v));
+  const hymnId = v => (Number.isInteger(v) && v > 0 && v < 1000) || (typeof v === 'string' && /^(?:BRIDGE|NZK|HGPP1849|CH1941|WNY)-[1-9]\d{0,3}[AB]?$/.test(v));
   const object = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function normalize(raw, books) {
     const out = JSON.parse(JSON.stringify(defaults));
@@ -27,7 +27,7 @@
       const v=raw.egwc[id];if(v==='front'||typeof v==='string'&&/^\d{2}$/.test(v)&&+v>=1&&+v<=count)out.egwc[id]=v;
     }
     if (hymnId(raw.hy)) out.hy = raw.hy;
-    if (['SDAH','NZK','HGPP1849','CH1941','WNY','all'].includes(raw.hymnal)) out.hymnal = raw.hymnal;
+    if (['SDAH','BRIDGE','NZK','HGPP1849','CH1941','WNY','all'].includes(raw.hymnal)) out.hymnal = raw.hymnal;
     out.lt = raw.lt === 'g' ? 'g' : 'ss'; out.kids = raw.kids === true;
     return out;
   }

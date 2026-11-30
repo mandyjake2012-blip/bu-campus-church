@@ -1,6 +1,6 @@
 (function(root) {
   'use strict';
-  const key = h => h.book && h.book !== 'SDAH' ? `${h.book}-${h.n}` : String(h.n);
+  const key = h => h.book && h.book !== 'SDAH' ? `${h.book}-${h.n}${h.variant||''}` : String(h.n);
   function merge(builtIn, imported) {
     const all = new Map(imported.map(h => [key(h), {...h}]));
     // Keep the existing complete, line-formatted lyrics where the SDA hymn was already included.
@@ -8,7 +8,7 @@
       const id=key(h), source=all.get(id);
       all.set(id, {...source,...h,id,book:h.book || 'SDAH'});
     }
-    return [...all.values()].sort((a,b)=>(a.book || 'SDAH').localeCompare(b.book || 'SDAH') || a.n-b.n);
+    return [...all.values()].sort((a,b)=>(a.book || 'SDAH').localeCompare(b.book || 'SDAH') || a.n-b.n || (a.variant||'').localeCompare(b.variant||''));
   }
   function slides(h) {
     const out=[], refrains=Array.isArray(h.refrains) ? h.refrains : [];

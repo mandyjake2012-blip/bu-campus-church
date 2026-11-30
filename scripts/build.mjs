@@ -2,7 +2,7 @@ import {readFile, writeFile, mkdir, readdir, copyFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import path from 'node:path';
 const assets = {};
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
 async function walk(dir, prefix='') {
   for(const entry of await readdir(dir,{withFileTypes:true})) {
     const file=path.join(dir,entry.name), key=prefix+'/'+entry.name;

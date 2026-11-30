@@ -4,7 +4,7 @@ const app = document.getElementById('app'), tabs = document.getElementById('tabs
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DAY = 864e5;
 const HYMNAL_BOOKS = window.HYMNAL_IMPORT.books;
-HY.splice(0, HY.length, ...HymnCatalog.merge(HY, window.HYMNAL_IMPORT.hymns));
+HY.splice(0, HY.length, ...HymnCatalog.merge(HY, window.HYMNAL_IMPORT.hymns).map(HymnAudio.prepareHymn));
 const hymnId = h => HymnCatalog.key(h);
 const savedHymnId = h => (h.book || 'SDAH') === 'SDAH' ? h.n : hymnId(h);
 const findHymn = id => HY.find(h => hymnId(h) === String(id));
@@ -37,14 +37,14 @@ function applyChurch(d) {
 function applyHymns(list) {
   const extra = list.map(h => ({ n: +h.n, book: 'SDAH', t: str(h.t, 120), s: str(h.s || 'Other', 40), r: h.r ? str(h.r, 3000) : '', v: Array.isArray(h.v) ? h.v.map(v => str(v, 3000)).filter(Boolean) : [] })).filter(h => h.n > 0 && h.t && h.v.length);
   const byId = new Map(HY0.map(h => [hymnId(h), h])); extra.forEach(h => byId.set(hymnId(h), h));
-  HY.length = 0; [...byId.values()].sort((a,b)=>(a.book || 'SDAH').localeCompare(b.book || 'SDAH') || a.n-b.n).forEach(h => HY.push(h));
+  HY.length = 0; [...byId.values()].sort((a,b)=>(a.book || 'SDAH').localeCompare(b.book || 'SDAH') || a.n-b.n).forEach(h => HY.push(HymnAudio.prepareHymn(h)));
 }
 const qidOf = (y, q) => `${y}-Q${q}`;
 const pad2 = n => String(n).padStart(2, '0');
 function softRender() {
   const h = (location.hash || '#home').slice(1);
   const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  if (h.startsWith('admin') || h.startsWith('community-edit-') || h === 'settings' || h === 'my-rhythm' || h.startsWith('rhythm-') || /^kneeling-(prayer|thanksgiving)$/.test(h) || document.getElementById('guardian-reminder') || typing || layer.innerHTML) return;
+  if (document.querySelector('[data-hymn-audio]') || h.startsWith('admin') || h.startsWith('community-edit-') || h === 'settings' || h === 'my-rhythm' || h.startsWith('rhythm-') || /^kneeling-(prayer|thanksgiving)$/.test(h) || document.getElementById('guardian-reminder') || typing || layer.innerHTML) return;
   render(true);
 }
 /* local server mode (node server.js): same document API over fetch, polled every 30 s */
@@ -442,20 +442,22 @@ function afterHymns() {
 }
 let hfs = S.fs;
 function vHymn(id) {
-  const h = findHymn(id); if (!h) return `${top('Hymn not found', 'hymns')}<div class="g card">This hymn is not in the app yet.</div>`;
+  const h = HymnAudio.prepareHymn(findHymn(id)); if (!h) return `${top('Hymn not found', 'hymns')}<div class="g card">This hymn is not in the app yet.</div>`;
   S.hy = savedHymnId(h);
   S.hymnal = 'SDAH'; save();
   hfs = S.fs;
   const fav = S.fav.includes(savedHymnId(h));
   return `${top((h.book === 'SDAH' ? '' : esc(h.book) + ' · ') + 'No. ' + h.n, 'hymns', `<button class="ic" id="hfav" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}" aria-pressed="${fav}" style="${fav ? 'background:#fff;color:#1A3DB8' : ''}">${I('heart')}</button>`)}
   <div class="gs card col fade" style="border-radius:16px;padding:24px;gap:16px">
-    <div class="col" style="gap:4px"><h2 style="font-size:24px">${esc(h.t)}</h2><span class="mute sm">${esc(hymnBookName(h))} · ${h.v.length} stanzas</span>${h.author || h.key ? `<span class="mute xs">${[h.author && esc(h.author),h.key && 'Key: ' + esc(h.key)].filter(Boolean).join(' · ')}</span>` : ''}</div>
-    <div class="col" id="lyr" style="gap:20px;font-size:${hfs}px">${HymnCatalog.slides(h).map(([label,text]) => label.startsWith('Stanza') ? `<div class="row" style="align-items:flex-start;gap:12px;flex-wrap:nowrap"><span class="num" style="width:18px;font-size:14px;padding-top:4px">${label.split(' ')[1]}</span><p class="lyr" style="font-size:inherit">${esc(text)}</p></div>` : `<div style="padding-left:32px;color:var(--mute)"><span class="lab">${esc(label)}</span><p class="lyr" style="font-size:inherit;font-style:italic">${esc(text)}</p></div>`).join('')}</div>
+    <div class="col" style="gap:4px"><h2 style="font-size:24px">${esc(h.t)}</h2><span class="mute sm">${esc(hymnBookName(h))} · ${h.textPending?'Lyrics awaiting correction':h.v.length+' stanzas'}</span>${h.author || h.key ? `<span class="mute xs">${[h.author && esc(h.author),h.key && 'Key: ' + esc(h.key)].filter(Boolean).join(' · ')}</span>` : ''}</div>
+    <div class="col" id="lyr" style="gap:20px;font-size:${hfs}px">${h.textPending?'<p class="mute">The previous text duplicated hymn 189. The correct recording is available below; lyrics for O Shepherd Divine are awaiting correction.</p>':HymnCatalog.slides(h).map(([label,text]) => label.startsWith('Stanza') ? `<div class="row" style="align-items:flex-start;gap:12px;flex-wrap:nowrap"><span class="num" style="width:18px;font-size:14px;padding-top:4px">${label.split(' ')[1]}</span><p class="lyr" style="font-size:inherit">${esc(text)}</p></div>` : `<div style="padding-left:32px;color:var(--mute)"><span class="lab">${esc(label)}</span><p class="lyr" style="font-size:inherit;font-style:italic">${esc(text)}</p></div>`).join('')}</div>
   </div>
-  <div class="row"><button class="ic" id="hm" aria-label="Smaller text">${I('aminus')}</button><button class="ic" id="hp" aria-label="Larger text">${I('aplus')}</button><span class="sp"></span><button class="btn" id="stage">${I('screen')} Song service mode</button></div>`;
+  ${HymnAudio.controls(h)}
+  <div class="row"><button class="ic" id="hm" aria-label="Smaller text">${I('aminus')}</button><button class="ic" id="hp" aria-label="Larger text">${I('aplus')}</button><span class="sp"></span><button class="btn" id="stage" ${h.textPending ? 'disabled' : ''}>${I('screen')} Song service mode</button></div>`;
 }
 function afterHymn(id) {
   const h = findHymn(id); if (!h) return;
+  HymnAudio.bind(app);
   const savedId = savedHymnId(h);
   const fav = document.getElementById('hfav'); fav.onclick = () => { const i = S.fav.indexOf(savedId); if (i >= 0) S.fav.splice(i, 1); else S.fav.push(savedId); save(); render(); };
   const ly = document.getElementById('lyr');
@@ -1296,6 +1298,7 @@ function render(preserveScroll = false) {
   else if (h === 'admin-events') { html = vAdminEvents(); after = afterAdminEvents; sec = 'home'; }
   else if (h === 'admin-hymns') { html = vAdminHymns(); after = afterAdminHymns; sec = 'home'; }
   else { html = vHome(); after = afterHome; sec = 'home'; }
+  HymnAudio.stop();
   app.innerHTML = html; app.dataset.page = h; document.body.classList.toggle('kids-mode', sec === 'kids' || /^kstory/.test(h));
   document.title = `${h === 'home' ? 'Welcome' : (app.querySelector('h1')?.textContent || sec[0].toUpperCase()+sec.slice(1))} · BU Church`;
   tabs.hidden = sec === 'kids' || /^kstory/.test(h);

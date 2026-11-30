@@ -1,0 +1,1 @@
+.hymn-audio{gap:16px}.hymn-audio h2,.hymn-audio p{margin:0}.hymn-audio audio{display:block;width:100%;min-height:54px}.hymn-audio label{display:flex;flex-direction:column;gap:8px;font-size:.875rem}.hymn-audio select{color:var(--ink);max-width:260px}.hymn-audio .row{flex-wrap:wrap;gap:12px}.hymn-audio [hidden]{display:none}

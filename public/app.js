@@ -164,7 +164,7 @@ function lessonInfo() {
 /* ---------- Bible data ---------- */
 let BOOKS = [];
 const cache = {};
-const book = i => cache[i] || (cache[i] = fetch(`bible/${String(i + 1).padStart(2, '0')}.json`).then(r => { if (!r.ok) throw new Error('load'); return r.json(); }).catch(e => { delete cache[i]; throw e; }));
+const book = i => cache[i] || (cache[i] = ReadingOffline.bibleBook(i).catch(e => { delete cache[i]; throw e; }));
 const bi = name => BOOKS.findIndex(b => b[0] === name);
 const bname = i => (BOOKS[i] ? (BOOKS[i][0] === 'Psalms' ? 'Psalm' : BOOKS[i][0]) : '');
 const vt = s => esc(s).replace(/\[(.+?)\]/g, '<i>$1</i>');
@@ -291,7 +291,7 @@ function afterDevotion() { const dv = DV[((Math.floor((today() + dOff * DAY) / D
 let selV = null;
 function vBibleContents() {
  const [b,c]=S.last;
- return `${top('The Bible','home')}<p class="section-note">King James Version · All 66 books</p><a class="gs card bible-continue" href="#bible-${b}-${c}"><div><span class="mute sm">Continue reading</span><h2>${esc(BOOKS[b][0])} ${c}</h2><span class="mute sm">Return to your last opened chapter</span></div>${chev}</a>${[['Old Testament',0,39],['New Testament',39,66]].map(([title,start,end])=>`<section class="col"><h2>${title}</h2><div class="g list bible-contents" aria-label="${title}">${BOOKS.slice(start,end).map((book,i)=>`<a class="li" href="#bible-book-${start+i}"><span class="sp t">${esc(book[0])}</span><span class="mute sm">${book[1]} chapter${book[1]===1?'':'s'}</span>${chev}</a>`).join('')}</div></section>`).join('')}`;
+ return `${top('The Bible','home')}<p class="section-note">King James Version · All 66 books</p>${ReadingOffline.bibleControls()}<a class="gs card bible-continue" href="#bible-${b}-${c}"><div><span class="mute sm">Continue reading</span><h2>${esc(BOOKS[b][0])} ${c}</h2><span class="mute sm">Return to your last opened chapter</span></div>${chev}</a>${[['Old Testament',0,39],['New Testament',39,66]].map(([title,start,end])=>`<section class="col"><h2>${title}</h2><div class="g list bible-contents" aria-label="${title}">${BOOKS.slice(start,end).map((book,i)=>`<a class="li" href="#bible-book-${start+i}"><span class="sp t">${esc(book[0])}</span><span class="mute sm">${book[1]} chapter${book[1]===1?'':'s'}</span>${chev}</a>`).join('')}</div></section>`).join('')}`;
 }
 function vBibleChapters(b) {
  const book=BOOKS[b];if(!book)return top('Book not found','bible');
@@ -330,7 +330,7 @@ async function afterBible() {
   document.getElementById('prv').disabled = b === 0 && c === 1;
   document.getElementById('nxt').disabled = b === 65 && c === BOOKS[65][1];
   let ch;
-  try { ch = (await book(b))[c - 1]; } catch (e) { loadError(el, 'Could not load this chapter. Check your connection, then try again.', afterBible); return; }
+  try { ch = (await book(b))[c - 1]; } catch (e) { loadError(el, 'This book is not saved on this device yet. Connect once and use Save the Bible offline on the Bible tab.', afterBible); return; }
   if (!el.isConnected) return;
   const draw = () => {
     el.innerHTML = ch.map((t, i) => { const k = `${b}:${c}:${i + 1}`, n = S.notes[k];
@@ -1181,23 +1181,6 @@ function downloadJson(name, value) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-let offlineBusy = false;
-async function downloadBible(button) {
-  if (offlineBusy) return;
-  if (!('serviceWorker' in navigator) || !window.isSecureContext) { toast('Offline saving needs HTTPS or localhost.'); return; }
-  offlineBusy = true; button.disabled = true;
-  try {
-    await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-    const cache = await caches.open(OfflineReadingStore.BIBLE_CACHE);
-    for (let i=1;i<=66;i++) {
-      button.textContent = `Saving book ${i} of 66…`;
-      const url = `bible/${String(i).padStart(2,'0')}.json`;
-      if (!await cache.match(url)) { const r = await fetch(url); if (!r.ok) throw new Error('download'); await cache.put(url, r); }
-    }
-    button.textContent = 'All 66 books saved offline'; toast('The Bible is ready for offline reading.');
-  } catch(e) { button.textContent = 'Retry offline download'; toast('Download stopped. Reconnect and retry to finish.'); }
-  finally { offlineBusy = false; button.disabled = false; }
-}
 function vSaved() {
   const keys = [...new Set([...Object.keys(S.hl), ...Object.keys(S.notes)])].filter(k => {
     const [b,c,v] = k.split(':').map(Number); return BOOKS[b] && c > 0 && c <= BOOKS[b][1] && v > 0;
@@ -1213,7 +1196,7 @@ function vSettings() {
   <section class="gs card col" style="gap:12px"><h2>Install BU Church</h2><p class="sm">Keep the app on your Home Screen for daily study.</p><button class="btn" id="install-app">${ChurchInstall.installed()?'App installed':'Install app'}</button><p class="mute sm" id="install-help">Android or desktop: use your browser’s Install app option. iPhone or iPad: open in Safari, tap Share, then Add to Home Screen and Open as Web App.</p><button class="btn gl" id="share-app">Share this app</button></section>
   <div class="g card col" style="gap:12px"><label class="lab" for="nm">Your first name</label><input id="nm" autocomplete="given-name" maxlength="80" class="field g" style="height:48px;border-radius:16px;padding:0 16px;font-size:16px;outline:0" value="${esc(S.name)}" placeholder="Shown on your home screen">
     <span class="lab" style="margin-top:8px">Reading text size</span><div class="row"><button class="ic" id="m" aria-label="Smaller reading text">${I('aminus')}</button><span class="scripture sp" style="text-align:center;font-size:${S.fs}px" id="pv">The LORD is my shepherd</span><button class="ic" id="p" aria-label="Larger reading text">${I('aplus')}</button></div></div>
-  <div class="g card col" style="gap:12px"><span class="lab">Offline reading</span><span class="sm">Save all 66 KJV books on this device. Devotions, hymns and stories also work offline after the app has loaded. Saved lessons and library books work offline too. Editor tools and private submissions need a connection.</span><button class="btn gl" id="offline">Save the Bible offline</button><span class="mute xs">Available on HTTPS or localhost. Ordinary Wi-Fi HTTP addresses do not support offline installation.</span></div>
+  ${ReadingOffline.bibleControls()}
   ${ReadingOffline.settings()}
   <div class="g card col" style="gap:12px"><span class="lab">Personal backup</span><a class="li" href="#saved"><span class="sp t">My highlights &amp; notes</span>${chev}</a><button class="btn gl" id="export">Download my backup</button><label class="lab" for="restore">Restore from a backup</label><input class="ain g" id="restore" type="file" accept="application/json,.json"><span class="mute xs">Restore replaces personal data on this device. Download a backup first.</span>${ADMIN && LOCAL ? '<a class="btn gl" href="api/backup" download="church-backup.json">Download church database backup</a>' : ''}</div>
   <div class="g card col" style="gap:8px"><span class="lab">About your data</span><span class="sm">Highlights, notes, answers and progress are saved only in this browser on this phone.</span><button class="btn gl danger-action" id="clr">Clear my saved data</button></div>
@@ -1230,7 +1213,7 @@ function afterSettings() {
   install.onclick=async()=>{if(!await ChurchInstall.prompt()){document.getElementById('install-help').focus();toast('Use the install instructions below the button.');}};
   document.getElementById('share-app').onclick=async()=>{try{const data={title:'BU Kampala Campus Church',url:location.origin+'/'};if(navigator.share)await navigator.share(data);else copy(data.url);}catch(e){if(e.name!=='AbortError')toast('Copy the app address from your browser to share it.');}};
 
-  document.getElementById('offline').onclick = e => downloadBible(e.currentTarget);
+  ReadingOffline.bindBible(app);
   document.getElementById('export').onclick = () => downloadJson('bu-church-personal-backup.json', { app: 'bukcc', version: 1, created: new Date().toISOString(), data: S });
   document.getElementById('restore').onchange = async e => {
     const file = e.target.files[0]; if (!file) return;
@@ -1279,7 +1262,7 @@ function render(preserveScroll = false) {
   else if (/^kneeling(?:-(devotional|affirmation|verses|prayer|thanksgiving))?$/.test(h)) {const part=h.split('-')[1]||'devotional';html=vKneeling(part);after=()=>afterKneeling(part);sec='kneeling';}
   else if (h === 'events') {html=vEvents();sec='library';}
   else if (h === 'devotion') { html = vDevotion(); after = afterDevotion; sec = 'home'; }
-  else if (h === 'bible') { html = vBibleContents(); sec='bible'; }
+  else if (h === 'bible') { html = vBibleContents(); after=()=>ReadingOffline.bindBible(app); sec='bible'; }
   else if ((m=h.match(/^bible-book-(\d{1,2})$/))&&BOOKS[+m[1]]) {html=vBibleChapters(+m[1]);sec='bible';}
   else if (h === 'bible-reader') {html=vBible();after=afterBible;sec='bible';}
   else if (h === 'search') { html = vSearch(); after = afterSearch; sec = 'bible'; }
@@ -1327,3 +1310,4 @@ fetch('books.json').then(r => r.json()).then(b => {
   if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }).catch(() => { app.setAttribute('aria-busy','false'); loadError(app, 'The app could not load its Bible catalogue. Make sure the app server is running.', () => location.reload()); });
 }
+

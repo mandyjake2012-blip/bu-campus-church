@@ -8,6 +8,15 @@ class MemoryCache {rows=new Map();async put(k,r){this.rows.set(typeof k==='strin
 class MemoryStorage {rows=new Map();async open(name){if(!this.rows.has(name))this.rows.set(name,new MemoryCache());return this.rows.get(name);}async keys(){return [...this.rows.keys()];}async delete(name){return this.rows.delete(name);}}
 const url=(kind,path)=>origin+'/api/'+(kind==='doc'?'doc?path=':'list?collection=')+encodeURIComponent(path);
 const fail=async()=>{throw new TypeError('offline');};
+
+test('all 66 Bible books remain readable after a fresh app load without network',async()=>{
+ const storage=new MemoryStorage(),client=await readFile('public/offline-reading.js','utf8');let calls=0;
+ const make=fetcher=>{const env={OfflineReadingStore:S,URL,location:{origin,href:origin+'/#bible'},caches:storage,window:{},fetch:fetcher};vm.runInNewContext(client,env);return env.window.ReadingOffline;};
+ const online=make(async u=>{calls++;return Response.json([['Complete book '+new URL(u).pathname]]);});
+ for(let i=0;i<66;i++)await online.bibleBook(i);
+ assert.equal(calls,66);const offline=make(fail);
+ for(let i=0;i<66;i++)assert.equal((await offline.bibleBook(i))[0][0],`Complete book /bible/${String(i+1).padStart(2,'0')}.json`);
+});
 test('only public lesson and library reads are eligible for offline storage',()=>{
  for(const path of ['quarters/2026-Q4','quarters/2026-Q4/lessons/01','library/aa/chapters/01','library/stc/chapters/front'])assert.ok(S.descriptor(url('doc',path),origin));
  for(const path of ['quarters','quarters/2026-Q4/lessons','library/aa/chapters'])assert.ok(S.descriptor(url('list',path),origin));
@@ -39,8 +48,9 @@ test('identity and private data never fall back to caches, and forbidden respons
 test('service-worker updates preserve reading downloads and migrate existing Bible files',async()=>{
  const storage=new MemoryStorage(),reading=S.descriptor(url('doc','library/stc/chapters/01'),origin);await S.save(storage,reading,{exists:true,data:{paragraphs:['Saved book']}});
  const old=await storage.open('bukcc-v13-bible-home');await old.put(origin+'/bible/01.json',Response.json([['Genesis text']]));await old.put(origin+'/app.js',new Response('old shell'));
- const current='bukcc-v14-offline-readings';await storage.open(current);
+ const current='bukcc-v15-offline-bible';await storage.open(current);
  const listeners={},swScope={importScripts(){},OfflineReadingStore:S,caches:storage,URL,Response,fetch,self:{location:{origin},clients:{claim:async()=>{}},addEventListener:(name,fn)=>listeners[name]=fn}};
  vm.runInNewContext(await readFile('public/sw.js','utf8'),swScope);let work;listeners.activate({waitUntil:p=>work=p});await work;
  assert.ok(await S.saved(storage,reading));assert.ok(await (await storage.open(S.BIBLE_CACHE)).match(origin+'/bible/01.json'));assert.ok(!(await storage.keys()).includes('bukcc-v13-bible-home'));
 });
+

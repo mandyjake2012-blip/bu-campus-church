@@ -1,6 +1,6 @@
 'use strict';
 importScripts('offline-reading-store.js');
-const CACHE = 'bukcc-v14-offline-readings';
+const CACHE = 'bukcc-v15-offline-bible';
 const SHELL = ['./offline-reading-store.js', './offline-reading.js', './rhythm.js', './rhythm-data.js', './private-prayers.js', './rhythm.css', './companion-visuals.css', './sabbath-walker.svg', './angel-scene.js', './assets/angel-notification.svg', './vendor/three.module.min.js', './vendor/three.core.min.js', './assets/adventist-symbol.svg', './install.js', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png', './assets/icons/apple-touch-icon.png', './library.css', './library-catalog.js', './', './index.html', './app.js', './kneeling.js', './kneeling-data.js', './kneeling.css', './light-theme.css', './unslop.css', './content.js', './personal-data.js', './hymn-catalog.js', './hymnals-data.js', './enhancements.css', './mobile-design.css', './books.json', './manifest.webmanifest', './icon.svg', './assets/covers/hymnal.webp', './assets/covers/bible.webp', './assets/covers/quarterly-2026-q4.webp', './assets/banners/children.webp', './assets/banners/study-guide.webp', './assets/banners/ellen-white.webp'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -51,3 +51,4 @@ self.addEventListener('notificationclick',event=>{
   return self.clients.openWindow(url);
  })());
 });
+

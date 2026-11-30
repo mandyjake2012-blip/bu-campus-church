@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'bukcc-v10-public';
-const SHELL = ['./install.js', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png', './assets/icons/apple-touch-icon.png', './library.css', './library-catalog.js', './assets/library/stc.webp','./assets/library/doa.webp','./assets/library/tgc.webp','./assets/library/pp.webp','./assets/library/pk.webp','./', './index.html', './app.js', './kneeling.js', './kneeling-data.js', './kneeling.css', './light-theme.css', './unslop.css', './content.js', './personal-data.js', './hymn-catalog.js', './hymnals-data.js', './enhancements.css', './mobile-design.css', './books.json', './manifest.webmanifest', './icon.svg', './assets/covers/hymnal.webp', './assets/covers/bible.webp', './assets/covers/quarterly-2026-q4.webp', './assets/banners/children.webp', './assets/banners/study-guide.webp', './assets/banners/ellen-white.webp'];
+const CACHE = 'bukcc-v11-sda-symbol';
+const SHELL = ['./assets/adventist-symbol.svg', './install.js', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png', './assets/icons/apple-touch-icon.png', './library.css', './library-catalog.js', './assets/library/stc.webp','./assets/library/doa.webp','./assets/library/tgc.webp','./assets/library/pp.webp','./assets/library/pk.webp','./', './index.html', './app.js', './kneeling.js', './kneeling-data.js', './kneeling.css', './light-theme.css', './unslop.css', './content.js', './personal-data.js', './hymn-catalog.js', './hymnals-data.js', './enhancements.css', './mobile-design.css', './books.json', './manifest.webmanifest', './icon.svg', './assets/covers/hymnal.webp', './assets/covers/bible.webp', './assets/covers/quarterly-2026-q4.webp', './assets/banners/children.webp', './assets/banners/study-guide.webp', './assets/banners/ellen-white.webp'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) if (key.startsWith('bukcc-') && key !== CACHE) await caches.delete(key);
@@ -39,5 +39,6 @@ self.addEventListener('notificationclick',event=>{
   return self.clients.openWindow(url);
  })());
 });
+
 
 

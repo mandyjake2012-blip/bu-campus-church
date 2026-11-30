@@ -14,6 +14,7 @@ await walk('public');
 const seed=JSON.parse(await readFile('seed/church.json','utf8'));
 await mkdir('dist/server',{recursive:true});
 await mkdir('dist/.openai',{recursive:true});
-await writeFile('dist/server/index.js',`const ASSETS=${JSON.stringify(assets)};\nconst SEED=${JSON.stringify(seed)};\n`+await readFile('worker/reminders.js','utf8')+'\n'+await readFile('worker/library.js','utf8')+'\n'+await readFile('worker/index.js','utf8'));
+const modules=await Promise.all(['reminders','push-encryption','routines','private-prayers','library','index'].map(m=>readFile('worker/'+m+'.js','utf8')));
+await writeFile('dist/server/index.js',`const ASSETS=${JSON.stringify(assets)};\nconst SEED=${JSON.stringify(seed)};\n`+modules.join('\n'));
 await copyFile('.openai/hosting.json','dist/.openai/hosting.json');
 console.log(`Built ${Object.keys(assets).length} assets and ${Object.keys(seed).length} church documents`);

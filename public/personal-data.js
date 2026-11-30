@@ -1,10 +1,11 @@
 (function (root) {
   'use strict';
-  const defaults = { hl: {}, notes: {}, fav: [], last: [18, 23], plan: {}, ss: {}, ssn: {}, ga: {}, gd: {}, egw: null, egwc: {}, name: '', fs: 18, hy: null, hymnal: 'SDAH', lt: 'ss', kids: false };
+  const defaults = { hl: {}, notes: {}, fav: [], last: [18, 23], plan: {}, ss: {}, ssn: {}, ga: {}, gd: {}, egw: null, egwc: {}, rhythm: {}, name: '', fs: 18, hy: null, hymnal: 'SDAH', lt: 'ss', kids: false };
   const hymnId = v => (Number.isInteger(v) && v > 0 && v < 1000) || (typeof v === 'string' && /^(?:NZK|HGPP1849|CH1941|WNY)-[1-9]\d{0,3}$/.test(v));
   const object = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function normalize(raw, books) {
     const out = JSON.parse(JSON.stringify(defaults));
+    out.rhythm = root.RhythmData ? root.RhythmData.normalize(raw?.rhythm || {}) : {};
     if (!object(raw)) return out;
     for (const key of ['hl', 'notes', 'plan', 'ss', 'ssn', 'ga', 'gd']) {
       if (!object(raw[key])) continue;

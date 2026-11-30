@@ -30,3 +30,12 @@ Build output: dist/server/index.js. Schema migrations: drizzle/. Preserve your d
 Editor writes and backups require verified platform identity matching EDITOR_EMAIL; anonymous users only read. The /api/reminders/dispatch clock accepts no event data or timing, throttles repeat checks, and only sends an already-due admin event once per subscription per day. The linked hourly schedule remains on the production app. Background push requires signed-in subscriptions and device permission.
 
 Run node --test test/public-release.test.mjs after building to check installable icons and public-access protections. The additional integration tests are retained for deployments with the licensed content fixtures.
+
+
+## Angel reminders and private prayer inbox
+
+Home and Settings link to My daily rhythm: choose times, weekdays and timezone for Bible reading, devotion, lessons and prayer. The procedural 3D angel appears in the open app. Standard encrypted device notifications work when closed after sign-in and permission. Daily check-ins earn 10 personal moments, streaks and badges. Reduced motion is supported; reward history is included in personal backups. Three.js r180 retains its MIT licence under public/vendor/.
+
+The personal-reminders GitHub workflow checks the narrowly scoped public clock every five minutes; delivery is best-effort and can be delayed. Enable COMPANION_SCHEDULER_READY only after connecting the clock. The older Daily Devotional cloud schedule is independent and its paused state is preserved.
+
+Kneeling Hearts includes Prayer requests and Thanksgiving. Signed-in readers can submit; only the configured church admin can read or update the separate private inbox. No private messages, schedules, subscriptions or runtime keys are stored in this repository. The public document API and church backup exclude the private inbox. Apply the new schema-only migration before deploying. Admin path: Settings → Church editor tools → Church admin → Private prayer inbox.

@@ -1,0 +1,20 @@
+name: Personal reading reminder clock
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: personal-reminder-clock
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: github.repository == 'mandyjake2012-blip/bu-campus-church'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check due personal reminders
+        run: >-
+          curl --fail --silent --show-error --retry 2 --retry-delay 5
+          --max-time 180 --request POST
+          https://bu-kampala-campus-church.jake123490.chatgpt.site/api/routines/dispatch

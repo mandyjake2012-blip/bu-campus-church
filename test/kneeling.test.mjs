@@ -8,6 +8,7 @@ const {default:worker,dueReminder,dispatchReminders,pushSend}=await import('data
 const database=new DatabaseSync(':memory:');
 database.exec(await readFile('drizzle/0000_church_documents.sql','utf8'));
 database.exec(await readFile('drizzle/0001_push_subscriptions.sql','utf8'));
+database.exec(await readFile('drizzle/0002_personal_rhythm_and_private_prayers.sql','utf8'));
 const DB={prepare(sql){let v=[];const s=database.prepare(sql);return {bind(...a){v=a;return this},async first(){return s.get(...v)||null},async all(){return {results:s.all(...v)}},async run(){return s.run(...v)}}}};
 const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
 const env={DB,EDITOR_EMAIL:'owner@example.test',PUSH_SITE_ORIGIN:'https://church.test',PUSH_SCHEDULER_READY:'true',PUSH_VAPID_JWK:JSON.stringify(await crypto.subtle.exportKey('jwk',pair.privateKey))};

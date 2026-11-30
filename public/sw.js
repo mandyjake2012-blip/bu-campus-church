@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'bukcc-v11-sda-symbol';
-const SHELL = ['./assets/adventist-symbol.svg', './install.js', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png', './assets/icons/apple-touch-icon.png', './library.css', './library-catalog.js', './assets/library/stc.webp','./assets/library/doa.webp','./assets/library/tgc.webp','./assets/library/pp.webp','./assets/library/pk.webp','./', './index.html', './app.js', './kneeling.js', './kneeling-data.js', './kneeling.css', './light-theme.css', './unslop.css', './content.js', './personal-data.js', './hymn-catalog.js', './hymnals-data.js', './enhancements.css', './mobile-design.css', './books.json', './manifest.webmanifest', './icon.svg', './assets/covers/hymnal.webp', './assets/covers/bible.webp', './assets/covers/quarterly-2026-q4.webp', './assets/banners/children.webp', './assets/banners/study-guide.webp', './assets/banners/ellen-white.webp'];
+const CACHE = 'bukcc-v12-angel-rhythm';
+const SHELL = ['./rhythm.js', './rhythm-data.js', './private-prayers.js', './rhythm.css', './companion-visuals.css', './sabbath-walker.svg', './angel-scene.js', './assets/angel-notification.svg', './vendor/three.module.min.js', './vendor/three.core.min.js', './assets/adventist-symbol.svg', './install.js', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png', './assets/icons/apple-touch-icon.png', './library.css', './library-catalog.js', './assets/library/stc.webp','./assets/library/doa.webp','./assets/library/tgc.webp','./assets/library/pp.webp','./assets/library/pk.webp','./', './index.html', './app.js', './kneeling.js', './kneeling-data.js', './kneeling.css', './light-theme.css', './unslop.css', './content.js', './personal-data.js', './hymn-catalog.js', './hymnals-data.js', './enhancements.css', './mobile-design.css', './books.json', './manifest.webmanifest', './icon.svg', './assets/covers/hymnal.webp', './assets/covers/bible.webp', './assets/covers/quarterly-2026-q4.webp', './assets/banners/children.webp', './assets/banners/study-guide.webp', './assets/banners/ellen-white.webp'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) if (key.startsWith('bukcc-') && key !== CACHE) await caches.delete(key);
@@ -25,20 +25,21 @@ self.addEventListener('fetch', event => {
   })());
 });
 self.addEventListener('push',event=>{
- event.waitUntil(self.registration.showNotification('Kneeling Hearts · Daily Devotional',{
- body:'Take a moment for Scripture, prayer and today’s affirmation. Open the Daily Devotional event for the latest details.',
- icon:'icon.svg',badge:'icon.svg',tag:'kneeling-daily-devotional',data:{url:new URL('./#kneeling-devotional',self.registration.scope).href}
+ let notice={};try{notice=event.data?event.data.json():{};}catch{}
+ const type=['bible','devotion','lesson','prayer'].includes(notice.type)?notice.type:null;
+ const hash=type?'#rhythm-'+type:'#kneeling-devotional';
+ event.waitUntil(self.registration.showNotification(type?String(notice.title).slice(0,100):'Kneeling Hearts · Daily Devotional',{
+ body:type?'Your little angel has a gentle reminder. Take a moment with God.':'Take a moment for Scripture, prayer and today’s affirmation. Open the Daily Devotional event for the latest details.',
+ icon:type?'assets/angel-notification.svg':'icon.svg',badge:'assets/icons/icon-192.png',tag:type?'rhythm-'+type:'kneeling-daily-devotional',data:{hash}
  }));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil((async()=>{
-  const url=new URL('./#kneeling-devotional',self.registration.scope).href;
+  const raw=event.notification.data?.hash,hash=/^#rhythm-(bible|devotion|lesson|prayer)$/.test(raw||'')?raw:'#kneeling-devotional';
+  const url=new URL('./'+hash,self.registration.scope).href;
   const tabs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   for(const tab of tabs)if(new URL(tab.url).origin===self.location.origin){await tab.navigate(url);return tab.focus();}
   return self.clients.openWindow(url);
  })());
 });
-
-
-

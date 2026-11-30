@@ -44,7 +44,7 @@ const pad2 = n => String(n).padStart(2, '0');
 function softRender() {
   const h = (location.hash || '#home').slice(1);
   const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  if (h.startsWith('admin') || h === 'settings' || typing || layer.innerHTML) return;
+  if (h.startsWith('admin') || h === 'settings' || h === 'my-rhythm' || h.startsWith('rhythm-') || /^kneeling-(prayer|thanksgiving)$/.test(h) || document.getElementById('guardian-reminder') || typing || layer.innerHTML) return;
   render(true);
 }
 /* local server mode (node server.js): same document API over fetch, polled every 30 s */
@@ -251,7 +251,8 @@ function vHome() {
     <span class="mute sm">${refLabel(dv.ref)} · KJV</span>
     <span class="btn" style="align-self:flex-start">Read devotion</span>
   </a>
-  <div class="g card row" style="padding:16px 20px;gap:16px">${sbHtml}</div>
+  <div class="g card sabbath-card" style="padding:16px 20px"><div class="row">${sbHtml}</div><div class="sabbath-journey" aria-hidden="true"><img class="sabbath-walker" src="sabbath-walker.svg" alt="" width="320" height="100"></div></div>
+  <a class="gs card rhythm-home-link" href="#my-rhythm"><div><strong>My daily rhythm</strong><span>Bible reading, devotion, lessons and prayer · personal reminders and rewards</span></div>${chev}</a>
   <div class="bento cover-tiles">
     <a href="#bible" class="gs tile tall cover-tile" aria-label="Open the Bible"><img src="assets/covers/bible.webp" width="1200" height="1139" decoding="async" alt="Burgundy Holy Bible cover with gold lettering">
       <div class="cover-meta"><span class="cover-context">Continue in</span><strong>${bname(S.last[0])} ${S.last[1]}</strong><span class="cover-context">King James Version · Day ${pl.doy}</span><div class="bar"><i style="width:${pct}%"></i></div></div></a>
@@ -616,11 +617,12 @@ function khEventSummary(e) {return e ? `${e.repeat==='daily'?'Every day from ':'
 function khHeader(active) {
  const e=khEvent();
  return `${top('Kneeling Hearts','home')}<section class="gs card col kh-intro"><span class="lab">The Kneeling Heart Prayer Group</span><h2>${esc(window.KNEELING_DATA.title)}</h2><p>December 2026 · 31 daily readings</p></section>
- <nav class="kh-tabs" aria-label="Kneeling Hearts"><a href="#kneeling-devotional" ${active==='devotional'?'aria-current="page"':''}>Devotional</a><a href="#kneeling-affirmation" ${active==='affirmation'?'aria-current="page"':''}>Daily affirmation</a><a href="#kneeling-verses" ${active==='verses'?'aria-current="page"':''}>Verses for every situation</a></nav>
+ <nav class="kh-tabs" aria-label="Kneeling Hearts"><a href="#kneeling-devotional" ${active==='devotional'?'aria-current="page"':''}>Devotional</a><a href="#kneeling-affirmation" ${active==='affirmation'?'aria-current="page"':''}>Daily affirmation</a><a href="#kneeling-verses" ${active==='verses'?'aria-current="page"':''}>Verses for every situation</a><a href="#kneeling-prayer" ${active==='prayer'?'aria-current="page"':''}>Prayer requests</a><a href="#kneeling-thanksgiving" ${active==='thanksgiving'?'aria-current="page"':''}>Thanksgiving</a></nav>
  <section class="g card col kh-reminder"><div class="row"><div class="col sp"><strong>Daily Devotional</strong><span class="mute sm" id="kh-event-summary">${khEventSummary(e)}</span></div>${I('cal')}</div><div class="kh-actions"><button class="btn" id="kh-notify">Notify me</button><a class="btn gl" href="#events">View event</a></div><p class="mute sm" id="kh-reminder-status" role="status"></p></section>`;
 }
 function khDatePicker(){return `<div class="g card col kh-date-picker"><label for="kh-date" class="lab">${esc(window.KNEELING_DATA.title)} · December 2026</label><select class="ain g" id="kh-date">${window.KNEELING_DATA.readings.map(r=>`<option value="${r.date}" ${r.date===khDate?'selected':''}>${+r.date.slice(-2)} Dec · ${esc(r.title)}</option>`).join('')}</select>${new Date(today()).toISOString().slice(0,10)!==khDate?'<span class="mute sm">Choose a day from the December collection</span>':''}</div>`;}
 function vKneeling(part='devotional') {
+ if(part==='prayer'||part==='thanksgiving')return khHeader(part)+PrivatePrayers.form(part);
  const d=khReading();let body='';
  if(part==='devotional') body=`${khDatePicker()}<article class="gs card col kh-reading"><span class="lab">${esc(d.date)} · Daily devotional</span><h2>${esc(d.title)}</h2><div class="kh-key"><p>${esc(d.keyText)}</p></div><span class="mute sm">Scripture reading: ${esc(d.reading)}</span><button class="btn gl" id="kh-passage">Read the Scripture passage</button><a class="chip" href="#hymn-${d.hymn}">SDAH ${d.hymn} · ${esc(d.hymnTitle)}</a><div class="lesson" style="font-size:${S.fs}px">${d.body.map(p=>`<p>${esc(p)}</p>`).join('')}<h3>Today’s reflection</h3><p>${esc(d.reflection)}</p><h3>Today’s prayer</h3><p>${esc(d.prayer)}</p></div><a class="btn gl" href="#kneeling-affirmation">Read today’s affirmation</a><p class="mute sm">${esc(window.KNEELING_DATA.credit)} · December 2026</p></article><div class="kh-actions"><button class="btn gl" id="kh-prev" ${d===window.KNEELING_DATA.readings[0]?'disabled':''}>Previous day</button><button class="btn gl" id="kh-next" ${d===window.KNEELING_DATA.readings.at(-1)?'disabled':''}>Next day</button></div>`;
  else if(part==='affirmation') body=`${khDatePicker()}<article class="gs card col kh-reading kh-affirmation"><span class="lab">Daily affirmation · ${esc(d.date)}</span>${I('heart')}<h2>${esc(d.title)}</h2><blockquote>${esc(d.affirmation)}</blockquote><button class="btn gl" id="kh-copy">Copy affirmation</button><a class="btn gl" href="#kneeling-devotional">Read the full devotional</a><p class="mute sm">${esc(window.KNEELING_DATA.credit)}</p></article>`;
@@ -631,8 +633,8 @@ async function khSubscriptionStatus() {
  const el=document.getElementById('kh-reminder-status');if(!el)return;
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){el.textContent='For background reminders, open this app in a browser that supports notifications. On iPhone or iPad, add it to your Home Screen first.';return;}
  try {const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(!el.isConnected)return;
- el.textContent=sub?'Reminders on · following the event schedule':'Enable reminders on this device';
- const b=document.getElementById('kh-notify');if(b)b.textContent=sub?'Manage reminders':'Notify me';
+ let enabled=false;if(sub){const r=await fetch('/api/reminders/device',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});if(r.ok)enabled=!!(await r.json()).dailyEvent;}if(!el.isConnected)return;el.textContent=enabled?'Reminders on · following the event schedule':'Enable reminders on this device';
+ const b=document.getElementById('kh-notify');if(b)b.textContent=enabled?'Manage reminders':'Notify me';
  } catch {el.textContent='Notification settings could not be checked. Try Notify me again.';}
 }
 function khNotify() {
@@ -654,11 +656,12 @@ function khNotify() {
  out.textContent='Notifications enabled on this device. They follow the Daily Devotional event, even when the app is closed.';khSubscriptionStatus();
  }catch(err){out.textContent=err.message||'Notifications could not be enabled. Please try again.';}finally{b.disabled=false;}
  };
- root.querySelector('#kh-disable').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub){const r=await fetch('api/reminders/subscription',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});if(!r.ok)throw new Error('Could not turn off reminders. Please try again.');await sub.unsubscribe();}out.textContent='Reminders are off on this device.';khSubscriptionStatus();}catch(err){out.textContent=err.message;}finally{b.disabled=false;}};
+ root.querySelector('#kh-disable').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub){const r=await fetch('api/reminders/subscription',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});if(!r.ok)throw new Error('Could not turn off reminders. Please try again.');const result=await r.json();if(!result.keepDevice)await sub.unsubscribe();}out.textContent='Reminders are off on this device.';khSubscriptionStatus();}catch(err){out.textContent=err.message;}finally{b.disabled=false;}};
  });
 }
 function afterKneeling(part) {
  document.getElementById('kh-notify').onclick=khNotify;khSubscriptionStatus();
+ if(part==='prayer'||part==='thanksgiving'){PrivatePrayers.afterForm(part);return;}
  const date=document.getElementById('kh-date');if(date)date.onchange=()=>{khDate=date.value;render();};
  if(part==='verses'){document.getElementById('kh-situation').onchange=e=>{khSituation=+e.target.value;render();};fillVerses(document.getElementById('kh-verse'),KneelingHearts.situations[khSituation][2]);}
  if(part==='affirmation')document.getElementById('kh-copy').onclick=()=>copy(khReading().affirmation);
@@ -845,6 +848,7 @@ function vAdmin() {
     <a class="li" href="#admin-lessons">${I('lesson')}<div class="col sp" style="gap:2px"><span class="t">Sabbath School lessons</span><span class="mute xs">Quarters, weekly lessons, daily readings</span></div>${chev}</a>
     <a class="li" href="#admin-church">${I('home')}<div class="col sp" style="gap:2px"><span class="t">Church details</span><span class="mute xs">Pastor, contacts, service times, giving codes, livestream</span></div>${chev}</a>
     <a class="li" href="#admin-events">${I('cal')}<div class="col sp" style="gap:2px"><span class="t">Events</span><span class="mute xs">${(C.events || []).length} on the calendar</span></div>${chev}</a>
+    <a class="li" href="#admin-prayers">${I('heart')}<div class="col sp"><span class="t">Private prayer inbox</span><span class="mute xs">Prayer requests and thanksgivings · admin only</span></div>${chev}</a>
     <a class="li" href="#admin-hymns">${I('music')}<div class="col sp" style="gap:2px"><span class="t">Hymns</span><span class="mute xs">Add hymns to the hymnal</span></div>${chev}</a>
   </div>`;
 }
@@ -1194,6 +1198,7 @@ function vSaved() {
 }
 function vSettings() {
   return `${top('Settings', 'home')}
+  <a class="gs card rhythm-home-link" href="#my-rhythm"><div><strong>My daily rhythm</strong><span>Set Bible, devotional, lesson and prayer reminders</span></div>${chev}</a>
   <section class="gs card col" style="gap:12px"><h2>Install BU Church</h2><p class="sm">Keep the app on your Home Screen for daily study.</p><button class="btn" id="install-app">${ChurchInstall.installed()?'App installed':'Install app'}</button><p class="mute sm" id="install-help">Android or desktop: use your browser’s Install app option. iPhone or iPad: open in Safari, tap Share, then Add to Home Screen and Open as Web App.</p><button class="btn gl" id="share-app">Share this app</button></section>
   <div class="g card col" style="gap:12px"><label class="lab" for="nm">Your first name</label><input id="nm" autocomplete="given-name" maxlength="80" class="field g" style="height:48px;border-radius:16px;padding:0 16px;font-size:16px;outline:0" value="${esc(S.name)}" placeholder="Shown on your home screen">
     <span class="lab" style="margin-top:8px">Reading text size</span><div class="row"><button class="ic" id="m" aria-label="Smaller reading text">${I('aminus')}</button><span class="scripture sp" style="text-align:center;font-size:${S.fs}px" id="pv">The LORD is my shepherd</span><button class="ic" id="p" aria-label="Larger reading text">${I('aplus')}</button></div></div>
@@ -1243,6 +1248,7 @@ function afterSettings() {
 let lastRenderedRoute = null;
 const NAV = [['home', 'Home', 'home'], ['bible', 'Bible', 'bible'], ['hymns', 'Hymns', 'music'], ['lessons', 'Lessons', 'lesson'], ['kneeling', 'Kneeling Hearts', 'heart'], ['library', 'Library', 'lib']];
 function render(preserveScroll = false) {
+  ChurchCompanion.routeChanged();
   const scrollPosition = preserveScroll === true ? window.scrollY : 0;
   const routeChanged = location.hash !== lastRenderedRoute;
   searchRun++; close(); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
@@ -1257,7 +1263,7 @@ function render(preserveScroll = false) {
   }
   if (h !== 'devotion') dOff = 0;
   if (h === 'home') { html = vHome(); after = afterHome; }
-  else if (/^kneeling(?:-(devotional|affirmation|verses))?$/.test(h)) {const part=h.split('-')[1]||'devotional';html=vKneeling(part);after=()=>afterKneeling(part);sec='kneeling';}
+  else if (/^kneeling(?:-(devotional|affirmation|verses|prayer|thanksgiving))?$/.test(h)) {const part=h.split('-')[1]||'devotional';html=vKneeling(part);after=()=>afterKneeling(part);sec='kneeling';}
   else if (h === 'events') {html=vEvents();sec='library';}
   else if (h === 'devotion') { html = vDevotion(); after = afterDevotion; sec = 'home'; }
   else if (h === 'bible') { html = vBible(); after = afterBible; }
@@ -1273,6 +1279,8 @@ function render(preserveScroll = false) {
   else if ((m = h.match(/^kstory-(\d+)$/))) { html = vStory(+m[1], true); after = () => afterStory(+m[1]); sec = 'kids'; }
   else if (h === 'church') { html = vChurch(); after = afterChurch; sec = 'library'; }
   else if (h === 'saved') { html = vSaved(); sec = 'library'; }
+  else if (h === 'my-rhythm' || /^rhythm-(bible|devotion|lesson|prayer)$/.test(h)) {const reminder=h.startsWith('rhythm-')?h.slice(7):null;html=top('My daily rhythm','home')+ChurchCompanion.panel();after=()=>ChurchCompanion.afterPanel(reminder);sec='home';}
+  else if (h === 'admin-prayers') {html=need()||top('Private prayer inbox','admin')+PrivatePrayers.admin();after=()=>{if(ADMIN)PrivatePrayers.afterAdmin();};sec='home';}
   else if (h === 'settings') { html = vSettings(); after = afterSettings; sec = 'home'; }
   else if ((m = h.match(/^ssday-(\d{1,2})-([0-8])$/))) { html = vSsDay(+m[1], +m[2]); after = () => afterSsDay(+m[1], +m[2]); sec = 'lessons'; }
   else if ((m = h.match(/^ssq-(\d{4}-Q[1-4])$/))) { html = vSsQ(m[1]); after = () => afterSsQ(m[1]); sec = 'lessons'; }
@@ -1295,6 +1303,8 @@ function render(preserveScroll = false) {
   lastRenderedRoute = location.hash;
   try { after && after(); } catch (e) { console.error(e); }
 }
+
+ChurchCompanion.init({get:()=>S.rhythm,save:rhythm=>{S.rhythm=rhythm;save();},toast,render});
 
 fetch('books.json').then(r => r.json()).then(b => {
   BOOKS = b; if (!BOOKS[S.last[0]] || S.last[1] > BOOKS[S.last[0]][1]) S.last = [18,23]; b.forEach((x, i) => { for (let c = 1; c <= x[1]; c++) FLAT.push([i, c]); });

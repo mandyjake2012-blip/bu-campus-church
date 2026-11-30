@@ -65,6 +65,8 @@ export default {
   async fetch(request,env) {
     try {
       const url=new URL(request.url);
+      if(url.pathname==='/api/private-prayers') return await privatePrayerApi(request,env,url);
+      if(url.pathname.startsWith('/api/routines')) return await routinesApi(request,env,url);
       if(url.pathname==='/api/library/import') return await libraryImport(request,env,url);
       if(url.pathname.startsWith('/api/reminders/')) return await remindersApi(request,env,url);
       if(url.pathname.startsWith('/api/')) return await api(request,env,url);

@@ -49,7 +49,7 @@ test('service-worker updates preserve reading downloads and migrate existing Bib
  const storage=new MemoryStorage(),reading=S.descriptor(url('doc','library/stc/chapters/01'),origin);await S.save(storage,reading,{exists:true,data:{paragraphs:['Saved book']}});
  const old=await storage.open('bukcc-v13-bible-home');await old.put(origin+'/bible/01.json',Response.json([['Genesis text']]));await old.put(origin+'/app.js',new Response('old shell'));
  const audio=await storage.open('bukcc-hymn-audio-v1');await audio.put('https://audio.test/001.mp3',new Response('Saved audio'));
- const current='bukcc-v19-luganda-hymnal';await storage.open(current);
+ const current='bukcc-v20-picture-stories';await storage.open(current);
  const listeners={},swScope={importScripts(){},OfflineReadingStore:S,caches:storage,URL,Response,fetch,self:{location:{origin},clients:{claim:async()=>{}},addEventListener:(name,fn)=>listeners[name]=fn}};
  vm.runInNewContext(await readFile('public/sw.js','utf8'),swScope);let work;listeners.activate({waitUntil:p=>work=p});await work;
  assert.ok(await S.saved(storage,reading));assert.ok(await (await storage.open(S.BIBLE_CACHE)).match(origin+'/bible/01.json'));assert.ok(!(await storage.keys()).includes('bukcc-v13-bible-home'));

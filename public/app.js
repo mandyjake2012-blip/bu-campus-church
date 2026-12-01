@@ -261,7 +261,7 @@ function vHome() {
     <a href="#lessons" class="g tile cover-tile" aria-label="Open the Sabbath School quarterly"><img src="assets/covers/quarterly-2026-q4.webp" width="1200" height="555" decoding="async" alt="The Gift of Prophecy — Adult Sabbath School Bible Study Guide, October–December 2026"><div class="cover-meta"><strong>Lesson ${L.n}</strong><span class="cover-context">${DN[(L.di + 6) % 7].slice(0, 3)} · ${done} of 7 studied</span></div></a>
   </div>
   <div class="home-resources resource-banners">
-    <a class="g resource-banner" href="#library" aria-label="Children's corner"><img src="assets/banners/children.webp" width="1920" height="640" loading="lazy" decoding="async" alt="Children’s Corner — children reading the Bible together"><div class="resource-banner-meta"><span>Bible stories for little ones</span>${chev}</div></a>
+    <a class="g resource-banner" href="#kids" aria-label="Children's corner"><img src="assets/banners/children.webp" width="1920" height="640" loading="lazy" decoding="async" alt="Children’s Corner — children reading the Bible together"><div class="resource-banner-meta"><span>Bible stories for little ones</span>${chev}</div></a>
     <a class="g resource-banner" href="#lessons-guides" aria-label="Bible study guides"><img src="assets/banners/study-guide.webp" width="1920" height="642" loading="lazy" decoding="async" alt="Bible Study Guide — an open Bible with a gold ribbon"><div class="resource-banner-meta"><span>${Object.keys(S.gd).length} of ${GD.length} completed</span>${chev}</div></a>
     <a class="g resource-banner" href="#library" aria-label="Ellen G. White writings"><img src="assets/banners/ellen-white.webp" width="1920" height="612" loading="lazy" decoding="async" alt="Ellen G. White Writings — her portrait beside a collection of books"><div class="resource-banner-meta"><span>${S.egw ? esc(S.egw) : 'Steps to Christ, The Desire of Ages and more'}</span>${chev}</div></a>
   </div>
@@ -562,7 +562,7 @@ function vLibrary() {
     return `<button class="book" data-book="${i}"><div class="cover" style="background:${b[3]};color:${fg}">${book?`<img src="${book.cover}" alt="${esc(book.title)} cover" loading="lazy">`:`<span>${esc(b[0])}</span>`}</div><span class="book-title">${esc(b[0])}</span><span class="mute xs">${esc(b[2])}</span></button>`; }).join('')}</div>
   <div class="gs card col" style="border-radius:16px;gap:12px">
     <div class="row" style="align-items:flex-start"><div class="col sp"><span class="lab">Children's corner</span><h2 style="font-size:20px">Stories for little hearts</h2></div><a class="btn" href="#kids" style="height:40px;padding:0 16px;font-size:13px">Kids mode</a></div>
-    <div class="col" style="gap:0">${ST.map((s, i) => `<a class="li" href="#story-${i}" style="min-height:54px;border-color:rgba(36,84,173,.18)"><span class="sp t">${esc(s.t)}</span><span class="mute xs">Ages ${s.age}</span>${chev}</a>`).join('')}</div>
+    <div class="grid g2 story-shelf">${ST.map((s,i)=>storyTile(s,i,false)).join('')}</div>
     <span class="mute xs">Kids mode shows only the stories, with a grown-up check to leave.</span>
   </div>`;
 }
@@ -601,21 +601,24 @@ async function afterEgw(id,chapterId) {
  } catch {if(target.isConnected)loadError(target,'This chapter is not saved on this device yet. Connect once, then use Save this book offline to read the whole book without internet.',()=>afterEgw(id,chapterId));}
 }
 
+function storyTile(s,i,kids) {
+  return `<a href="#${kids?'kstory':'story'}-${i}" class="gs story-tile"><img src="${esc(s.cover)}" alt="Cover of ${esc(s.t)}" width="${s.width}" height="${s.height}" loading="lazy" decoding="async"><span class="story-tile-title">${esc(s.t)}</span><span class="mute sm">${s.pages.length} pages · Ages ${esc(s.age)}</span></a>`;
+}
 function vStory(i, kids) {
-  const s = ST[i]; if (!s) return top('Not found', 'library');
-  return `${top('', kids ? 'kids' : 'library', `<button class="btn" id="say">${I('speak')} Read aloud</button>`)}
-  <div class="gs card col fade story" style="border-radius:16px;padding:24px;gap:8px"><span class="lab">Bible story · ages ${s.age}</span><h2 style="font-size:26px;margin-bottom:12px">${esc(s.t)}</h2>${s.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-  <div class="g card col" style="gap:8px"><span class="lab">Read it in the Bible · ${refLabel(s.ref)}</span><div class="scripture" id="sv" style="font-size:18px">…</div></div>
-  ${kids ? '' : `<div class="row">${i > 0 ? `<a class="btn gl sp" href="#story-${i - 1}">${I('left')} Previous</a>` : ''}${i < ST.length - 1 ? `<a class="btn gl sp" href="#story-${i + 1}">Next story ${I('chev')}</a>` : ''}</div>`}`;
+  const s=ST[i];if(!s)return top('Story not found',kids?'kids':'library');
+  return `${top(s.t,kids?'kids':'library',`<button class="btn" id="say">${I('speak')} Read aloud</button>`)}
+  <section class="story-reader" aria-label="${esc(s.t)} picture book"><img id="story-page" src="${esc(s.pages[0].image)}" width="${s.width}" height="${s.height}" alt="${esc(s.pages[0].text||s.t+' — cover page')}" decoding="async"><div class="g story-pager"><button class="btn gl" id="story-prev" disabled>Previous page</button><span id="story-count" role="status" aria-live="polite">1 / ${s.pages.length}</span><button class="btn gl" id="story-next">Next page</button></div><details class="g story-transcript"><summary>Read page text</summary><p id="story-text">${esc(s.pages[0].text)}</p></details></section>`;
 }
 function afterStory(i) {
-  const s = ST[i]; if (!s) return; fillVerses(document.getElementById('sv'), s.ref);
-  const b = document.getElementById('say');
-  b.onclick = () => { try { const ss = window.speechSynthesis; if (ss.speaking) { ss.cancel(); b.lastChild.textContent = ' Read aloud'; return; } const u = new SpeechSynthesisUtterance(s.t + '. ' + s.body.join(' ')); u.rate = 0.92; u.onend = () => { b.lastChild.textContent = ' Read aloud'; }; ss.speak(u); b.lastChild.textContent = ' Stop'; } catch (e) { toast('Reading aloud is not available on this phone'); } };
+  const s=ST[i];if(!s)return;
+  let page=0;const image=document.getElementById('story-page'),previous=document.getElementById('story-prev'),next=document.getElementById('story-next'),count=document.getElementById('story-count'),say=document.getElementById('say');
+  const stop=()=>{window.speechSynthesis?.cancel();say.innerHTML=I('speak')+' Read aloud';};
+  const show=()=>{stop();const p=s.pages[page];image.src=p.image;image.alt=p.text||s.t+' — page '+(page+1);document.getElementById('story-text').textContent=p.text;previous.disabled=page===0;next.disabled=page===s.pages.length-1;count.textContent=(page+1)+' / '+s.pages.length;};
+  previous.onclick=()=>{if(page>0){page--;show();}};next.onclick=()=>{if(page<s.pages.length-1){page++;show();}};
+  say.onclick=()=>{try{const ss=window.speechSynthesis;if(!ss)throw Error();if(ss.speaking){stop();return;}const u=new SpeechSynthesisUtterance(s.pages[page].text||s.t);u.rate=.88;u.onend=()=>{if(say.isConnected)say.innerHTML=I('speak')+' Read aloud';};ss.speak(u);say.innerHTML=I('speak')+' Stop';}catch{toast('Reading aloud is not available on this phone');}};
 }
 function vKids() {
-  return `<div class="row" style="padding:12px 4px 0"><h1 class="sp">Kids corner</h1><button class="chip" id="kexit">Grown-ups</button></div>
-  <div class="grid g2">${ST.map((s, i) => `<a href="#kstory-${i}" class="gs tile" style="min-height:150px;border-radius:16px">${I('star').replace('<svg', '<svg style="width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5"')}<span style="font-size:17px;font-weight:500;line-height:1.25">${esc(s.t)}</span></a>`).join('')}</div>`;
+  return `<div class="row" style="padding:12px 4px 0"><h1 class="sp">Kids corner</h1><button class="chip" id="kexit">Grown-ups</button></div><div class="grid g2 story-shelf">${ST.map((s,i)=>storyTile(s,i,true)).join('')}</div>`;
 }
 function afterKids() {
   document.getElementById('kexit').onclick = () => {

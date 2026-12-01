@@ -3,8 +3,8 @@ const C = window.CHURCH, HY = window.HYMNS, DV = window.DEVOTIONS, GD = window.G
 const app = document.getElementById('app'), tabs = document.getElementById('tabs'), layer = document.getElementById('layer');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DAY = 864e5;
-const HYMNAL_BOOKS = [...window.HYMNAL_IMPORT.books,...window.BRIDGE_HYMNAL.books];
-HY.splice(0, HY.length, ...HymnCatalog.merge(HY, [...window.HYMNAL_IMPORT.hymns,...window.BRIDGE_HYMNAL.hymns]).map(HymnAudio.prepareHymn));
+const HYMNAL_BOOKS = [...window.HYMNAL_IMPORT.books,...window.BRIDGE_HYMNAL.books,...window.LUGANDA_HYMNAL.books];
+HY.splice(0, HY.length, ...HymnCatalog.merge(HY, [...window.HYMNAL_IMPORT.hymns,...window.BRIDGE_HYMNAL.hymns,...window.LUGANDA_HYMNAL.hymns]).map(HymnAudio.prepareHymn));
 const hymnId = h => HymnCatalog.key(h);
 const savedHymnId = h => (h.book || 'SDAH') === 'SDAH' ? h.n : hymnId(h);
 const findHymn = id => HY.find(h => hymnId(h) === String(id));
@@ -415,7 +415,7 @@ function vHymns() {
   const secs = ['All', 'Favourites', ...new Set(collection.map(h => h.s))];
   const svc = (C.serviceHymns || []).map(n => findHymn(n) || { n, t: 'Hymn ' + n });
   const labels = ['Opening hymn', 'Hymn of praise', 'Closing hymn'];
-  return `<div class="row" style="padding:12px 4px 0;align-items:flex-end"><h1 class="sp">Hymnals</h1></div><div class="hymnal-collections" role="group" aria-label="Hymn collection">${HYMNAL_BOOKS.map(b=>`<button class="g" data-hymnal="${b.id}" aria-pressed="${b.id===S.hymnal}"><span>${esc(b.id==='SDAH'?'SDA Hymnal':b.name)}</span><span class="mute sm">${HY.filter(h=>(h.book||'SDAH')===b.id).length} hymns</span></button>`).join('')}</div><h2>${esc(collectionName)}</h2>
+  return `<div class="row" style="padding:12px 4px 0;align-items:flex-end"><h1 class="sp">Hymnals</h1></div><div class="hymnal-collections" role="group" aria-label="Hymn collection">${HYMNAL_BOOKS.map(b=>`<button class="g" data-hymnal="${b.id}" aria-pressed="${b.id===S.hymnal}"><span>${esc(b.id==='SDAH'?'SDA Hymnal':b.shortName||b.name)}</span><span class="mute sm">${HY.filter(h=>(h.book||'SDAH')===b.id).length} hymns</span></button>`).join('')}</div><h2>${esc(collectionName)}</h2>
   <form class="gs field" id="hf" onsubmit="return false"><label for="hq" class="sr-only">Search hymns</label><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round">${P.search}</svg><input id="hq" type="search" inputmode="search" placeholder="Number, title or words" aria-label="Search hymns" value="${esc(hq)}" autocomplete="off"><button class="ic" type="button" id="clear-hymn-search" aria-label="Clear hymn search">${I('x')}</button></form>
   <div class="hymn-filters" role="group" aria-label="Hymn list"><button class="chip" data-sec="All" aria-pressed="${hsec === 'All'}">All hymns</button><button class="chip" data-sec="Favourites" aria-pressed="${hsec === 'Favourites'}">${I('heart').replace('<svg','<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;margin-right:8px"')} Favourites</button></div>
   <details class="filter-details"${!['All','Favourites'].includes(hsec) ? ' open' : ''}><summary>Categories${!['All','Favourites'].includes(hsec) ? ' · ' + esc(hsec) : ''}</summary><div class="chips">${secs.filter(s => !['All','Favourites'].includes(s)).map(s => `<button class="chip" data-sec="${esc(s)}" aria-pressed="${s === hsec}">${esc(s)}</button>`).join('')}</div></details>
@@ -452,7 +452,7 @@ function vHymn(id) {
   return `${top((h.book === 'SDAH' ? '' : esc(h.book) + ' · ') + 'No. ' + h.n+(h.variant||''), 'hymns', `<button class="ic" id="hfav" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}" aria-pressed="${fav}" style="${fav ? 'background:#fff;color:#1A3DB8' : ''}">${I('heart')}</button>`)}
   <div class="gs card col fade" style="border-radius:16px;padding:24px;gap:16px">
     <div class="col" style="gap:4px"><h2 style="font-size:24px">${esc(h.t)}</h2><span class="mute sm">${esc(hymnBookName(h))}${h.variant?' · Version '+esc(h.variant):''} · ${h.textPending?'Lyrics awaiting correction':h.v.length+' stanzas'}</span>${h.author || h.key ? `<span class="mute xs">${[h.author && esc(h.author),h.key && 'Key: ' + esc(h.key)].filter(Boolean).join(' · ')}</span>` : ''}</div>
-    <div class="col" id="lyr" style="gap:20px;font-size:${hfs}px">${h.textPending?'<p class="mute">The previous text duplicated hymn 189. The correct recording is available below; lyrics for O Shepherd Divine are awaiting correction.</p>':HymnCatalog.slides(h).map(([label,text]) => label.startsWith('Stanza') ? `<div class="row" style="align-items:flex-start;gap:12px;flex-wrap:nowrap"><span class="num" style="width:18px;font-size:14px;padding-top:4px">${label.split(' ')[1]}</span><p class="lyr" style="font-size:inherit">${esc(text)}</p></div>` : `<div style="padding-left:32px;color:var(--mute)"><span class="lab">${esc(label)}</span><p class="lyr" style="font-size:inherit;font-style:italic">${esc(text)}</p></div>`).join('')}</div>
+    <div class="col" id="lyr" style="gap:20px;font-size:${hfs}px">${h.textPending?'<p class="mute">'+esc(h.textNote||'The previous text duplicated hymn 189. The correct recording is available below; lyrics for O Shepherd Divine are awaiting correction.')+'</p>':HymnCatalog.slides(h).map(([label,text]) => label.startsWith('Stanza') ? `<div class="row" style="align-items:flex-start;gap:12px;flex-wrap:nowrap"><span class="num" style="width:18px;font-size:14px;padding-top:4px">${label.split(' ')[1]}</span><p class="lyr" style="font-size:inherit">${esc(text)}</p></div>` : `<div style="padding-left:32px;color:var(--mute)"><span class="lab">${esc(label)}</span><p class="lyr" style="font-size:inherit;font-style:italic">${esc(text)}</p></div>`).join('')}</div>
   </div>
   ${HymnAudio.controls(h)}
   <div class="row"><button class="ic" id="hm" aria-label="Smaller text">${I('aminus')}</button><button class="ic" id="hp" aria-label="Larger text">${I('aplus')}</button><span class="sp"></span><button class="btn" id="stage" ${h.textPending ? 'disabled' : ''}>${I('screen')} Song service mode</button></div>`;
@@ -1321,3 +1321,4 @@ fetch('books.json').then(r => r.json()).then(b => {
   if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }).catch(() => { app.setAttribute('aria-busy','false'); loadError(app, 'The app could not load its Bible catalogue. Make sure the app server is running.', () => location.reload()); });
 }
+

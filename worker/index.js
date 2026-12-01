@@ -65,6 +65,8 @@ export default {
   async fetch(request,env) {
     try {
       const url=new URL(request.url);
+      if(url.pathname.startsWith('/api/usage')) return await usageApi(request,env,url);
+      if(url.pathname==='/api/release'||url.pathname.startsWith('/api/updates/')) return await updatesApi(request,env,url);
       if(url.pathname.startsWith('/api/community/')) return await communityApi(request,env,url);
       if(url.pathname==='/api/private-prayers') return await privatePrayerApi(request,env,url);
       if(url.pathname.startsWith('/api/routines')) return await routinesApi(request,env,url);

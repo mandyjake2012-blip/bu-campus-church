@@ -862,7 +862,7 @@ function front(txt) { const m = String(txt).replace(/\r/g, '').match(/^﻿?---\s
 const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsText(f); });
 
 function vAdmin() {
-  return need() || `${top('Church admin', 'settings')}
+  return need() || `${top('Church admin', 'settings')}<a class="btn gl" href="#admin-analytics">App usage dashboard</a>
   <p class="mute sm" style="margin:0 8px">${LOCAL && !HOSTED ? 'What you add here is saved on the computer running the app and shows for everyone who opens it.' : 'What you add here is saved online and shows for every member straight away.'}</p>
   <div class="g list">
     <a class="li" href="#admin-lessons">${I('lesson')}<div class="col sp" style="gap:2px"><span class="t">Sabbath School lessons</span><span class="mute xs">Quarters, weekly lessons, daily readings</span></div>${chev}</a>
@@ -1205,18 +1205,21 @@ function vSettings() {
   <section class="gs card col" style="gap:12px"><h2>Install BU Church</h2><p class="sm">Keep the app on your Home Screen for daily study.</p><button class="btn" id="install-app">${ChurchInstall.installed()?'App installed':'Install app'}</button><p class="mute sm" id="install-help">Android or desktop: use your browser’s Install app option. iPhone or iPad: open in Safari, tap Share, then Add to Home Screen and Open as Web App.</p><button class="btn gl" id="share-app">Share this app</button></section>
   <div class="g card col" style="gap:12px"><label class="lab" for="nm">Your first name</label><input id="nm" autocomplete="given-name" maxlength="80" class="field g" style="height:48px;border-radius:16px;padding:0 16px;font-size:16px;outline:0" value="${esc(S.name)}" placeholder="Shown on your home screen">
     <span class="lab" style="margin-top:8px">Reading text size</span><div class="row"><button class="ic" id="m" aria-label="Smaller reading text">${I('aminus')}</button><span class="scripture sp" style="text-align:center;font-size:${S.fs}px" id="pv">The LORD is my shepherd</span><button class="ic" id="p" aria-label="Larger reading text">${I('aplus')}</button></div></div>
+  ${AppUpdates.settings()}
+  ${UsageStats.settings()}
   ${ReadingOffline.bibleControls()}
   ${ReadingOffline.settings()}
   <div class="g card col" style="gap:12px"><span class="lab">Personal backup</span><a class="li" href="#saved"><span class="sp t">My highlights &amp; notes</span>${chev}</a><button class="btn gl" id="export">Download my backup</button><label class="lab" for="restore">Restore from a backup</label><input class="ain g" id="restore" type="file" accept="application/json,.json"><span class="mute xs">Restore replaces personal data on this device. Download a backup first.</span>${ADMIN && LOCAL ? '<a class="btn gl" href="api/backup" download="church-backup.json">Download church database backup</a>' : ''}</div>
   <div class="g card col" style="gap:8px"><span class="lab">About your data</span><span class="sm">Highlights, notes, answers and progress are saved only in this browser on this phone.</span><button class="btn gl danger-action" id="clr">Clear my saved data</button></div>
   <details class="g card settings-tools"><summary>Church editor tools</summary><div class="col" style="gap:16px">
-  ${ADMIN ? `<a href="#admin" class="gs card row" style="border-radius:16px">${I('gear').replace('<svg', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5"')}<div class="col sp" style="gap:2px"><span style="font-weight:500">Church admin</span><span class="mute xs">Add lessons, events, hymns and church details</span></div>${chev}</a>` : ''}
+  ${ADMIN ? `<a class="btn gl" href="#admin-analytics">App usage dashboard</a><a href="#admin" class="gs card row" style="border-radius:16px">${I('gear').replace('<svg', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5"')}<div class="col sp" style="gap:2px"><span style="font-weight:500">Church admin</span><span class="mute xs">Add lessons, events, hymns and church details</span></div>${chev}</a>` : ''}
   ${HOSTED ? `<p class="mute sm">Everyone can read. Only the church editor can change shared content.</p><a class="btn gl" href="/signin-with-chatgpt?return_to=%2F%23settings" target="_top">Sign in with ChatGPT</a>` : LOCAL ? (ADMIN ? `<button class="btn gl" id="lo">Sign out of editor mode</button>` : `<button class="g card row" id="li" style="border-radius:16px;color:var(--ink);text-align:left">${I('pen').replace('<svg', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5"')}<div class="col sp" style="gap:2px"><span style="font-weight:500">Editor sign in</span><span class="mute xs">For the people who add lessons and church news</span></div>${chev}</button>`) : ''}
   ${!LOCAL && !ADMIN ? '<p class="mute sm">Connect to the church server to access editor tools.</p>' : ''}
   </div></details>
   <p class="mute xs" style="margin:0 8px">Bible: King James Version (public domain). Hymn lyrics: built-in texts and the supplied hymn archive; rights remain with their respective owners. Devotional reflections, children's stories and study guide questions written for ${esc(C.short)}.</p>`;
 }
 function afterSettings() {
+  AppUpdates.bind(); UsageStats.bindSettings();
   ReadingOffline.bind(app);
   const install=document.getElementById('install-app');install.disabled=ChurchInstall.installed();
   install.onclick=async()=>{if(!await ChurchInstall.prompt()){document.getElementById('install-help').focus();toast('Use the install instructions below the button.');}};
@@ -1291,6 +1294,8 @@ function render(preserveScroll = false) {
   else if (h === 'saved') { html = vSaved(); sec = 'library'; }
   else if (h === 'my-rhythm' || /^rhythm-(bible|devotion|lesson|prayer)$/.test(h)) {const reminder=h.startsWith('rhythm-')?h.slice(7):null;html=top('My daily rhythm','home')+ChurchCompanion.panel();after=()=>ChurchCompanion.afterPanel(reminder);sec='home';}
   else if (h === 'admin-prayers') {html=need()||top('Private prayer inbox','admin')+PrivatePrayers.admin();after=()=>{if(ADMIN)PrivatePrayers.afterAdmin();};sec='home';}
+  else if(h==='admin-analytics'){html=need()||top('App usage','admin')+UsageStats.adminView();after=()=>{if(ADMIN)UsageStats.afterAdmin();};sec='home';}
+  else if(h==='updates'){html=top('App updates','settings')+AppUpdates.settings();after=()=>{AppUpdates.bind();AppUpdates.check(true);};sec='home';}
   else if (h === 'settings') { html = vSettings(); after = afterSettings; sec = 'home'; }
   else if ((m = h.match(/^ssday-(\d{1,2})-([0-8])$/))) { html = vSsDay(+m[1], +m[2]); after = () => afterSsDay(+m[1], +m[2]); sec = 'lessons'; }
   else if ((m = h.match(/^ssq-(\d{4}-Q[1-4])$/))) { html = vSsQ(m[1]); after = () => afterSsQ(m[1]); sec = 'lessons'; }
@@ -1303,6 +1308,7 @@ function render(preserveScroll = false) {
   else if (h === 'admin-events') { html = vAdminEvents(); after = afterAdminEvents; sec = 'home'; }
   else if (h === 'admin-hymns') { html = vAdminHymns(); after = afterAdminHymns; sec = 'home'; }
   else { html = vHome(); after = afterHome; sec = 'home'; }
+  UsageStats.route(S.kids ? h : location.hash||'#home');
   HymnAudio.stop();
   app.innerHTML = html; app.dataset.page = h; document.body.classList.toggle('kids-mode', sec === 'kids' || /^kstory/.test(h));
   document.title = `${h === 'home' ? 'Welcome' : (app.querySelector('h1')?.textContent || sec[0].toUpperCase()+sec.slice(1))} · BU Church`;
@@ -1316,12 +1322,14 @@ function render(preserveScroll = false) {
   try { after && after(); } catch (e) { console.error(e); }
 }
 
+UsageStats.init({admin:()=>ADMIN,title:target=>{const [kind,...rest]=target.split(':'),id=rest.join(':');if(kind==='hymn')return (findHymn(id)?.t||'Hymn')+' · '+id;if(kind==='bible')return BOOKS[Number(id)]?.[0]||'Bible';if(kind==='story')return ST[Number(id)]?.t||'Children’s story';if(kind==='book')return window.LIBRARY_BOOKS.find(b=>b.id===id)?.title||id;if(kind==='lesson')return 'Lesson '+rest[1]+' · '+rest[0];if(kind==='guide')return GD[Number(id)]?.t||'Study guide '+id;return target;}});
+
 ChurchCompanion.init({get:()=>S.rhythm,save:rhythm=>{S.rhythm=rhythm;save();},toast,render});
 
 fetch('books.json').then(r => r.json()).then(b => {
   BOOKS = b; if (!BOOKS[S.last[0]] || S.last[1] > BOOKS[S.last[0]][1]) S.last = [18,23]; b.forEach((x, i) => { for (let c = 1; c <= x[1]; c++) FLAT.push([i, c]); });
   window.addEventListener('hashchange', render); render(); connect();
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && window.isSecureContext) AppUpdates.init();
 }).catch(() => { app.setAttribute('aria-busy','false'); loadError(app, 'The app could not load its Bible catalogue. Make sure the app server is running.', () => location.reload()); });
 }
 
